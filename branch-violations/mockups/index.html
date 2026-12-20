@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branch Violations – Platform Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f3;--card:#fff;--ink:#101814;--mu:#66756e;--bd:#e5e9e6;--bd2:#d5dbd7;--g:#1f7a5a;--g-d:#0e2a21;--g-s:#e8f3ee;--gold:#c9a84c;
+--obs:#6b7280;--rev:#2563eb;--iss:#b45309;--wait:#ea580c;--resp:#7c3aed;--closed:#15803d;--rej:#b91c1c;
+--sh:0 1px 2px rgba(16,24,20,.04),0 6px 20px rgba(16,24,20,.04);--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'IBM Plex Sans Arabic','Inter','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.ic{flex-shrink:0;vertical-align:middle}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;letter-spacing:.2px}
+/* shell */
+.shell{display:flex;min-height:100vh}
+.side{width:256px;background:linear-gradient(180deg,#0e2a21,#091c15);color:#c9dcd3;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid #ffffff14;margin-bottom:10px}
+.logo i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2fa57d,#1f7a5a);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 3px #ffffff12}
+.logo b{display:block;color:#fff;font-size:14.5px;line-height:1.2}.logo small{color:#7fa393;font-size:11.5px}
+.sg{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:#6b8c7e;padding:16px 10px 6px}
+.side a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:#b9cfc5;margin-bottom:1px;font-weight:500;position:relative}
+.side a:hover{background:#ffffff0d;color:#fff}
+.side a.on{background:#ffffff17;color:#fff}
+.side a.on:before{content:"";position:absolute;inset-inline-start:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--gold)}
+[dir=rtl] .side a.on:before{border-radius:4px 0 0 4px}
+.side .bd{margin-inline-start:auto;background:var(--gold);color:#1b1505;font-size:11px;font-weight:700;border-radius:99px;padding:0 7px;min-width:21px;text-align:center}
+.side .bd.n{background:#ffffff1f;color:#fff}
+.me{display:flex;gap:10px;align-items:center;margin-top:18px;padding:12px;border-radius:12px;background:#ffffff0d}
+.me b{color:#fff;font-size:13px;display:block;line-height:1.2}.me small{color:#7fa393;font-size:11.5px}
+.main{flex:1;min-width:0}
+.top{height:62px;background:#ffffffd9;backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:16px;padding:0 32px;position:sticky;top:0;z-index:20}
+.crumb{color:var(--mu);display:flex;gap:8px;align-items:center;font-size:13px}.crumb b{color:var(--ink);font-weight:600}
+.srch{margin-inline-start:auto;position:relative;width:300px}
+.srch input{width:100%;height:38px;border:1px solid var(--bd);background:#f4f5f3;border-radius:10px;padding-inline:38px 12px;font:inherit}
+.srch .ic{position:absolute;inset-inline-start:12px;top:10px;color:var(--mu)}
+.srch kbd{position:absolute;inset-inline-end:10px;top:8px;font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;color:var(--mu)}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative;font:inherit}
+.ib .dot{position:absolute;top:8px;inset-inline-end:9px;width:8px;height:8px;background:#ea580c;border-radius:50%;border:2px solid #fff}
+.lang{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:#fff;font:inherit;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center}
+.menu{display:none}
+.page{padding:28px 32px 60px;max-width:1360px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.ph h1{font-size:25px;margin:0;letter-spacing:-.3px;font-weight:700}
+.ph p{margin:3px 0 0;color:var(--mu)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* primitives */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:20px}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.ch h3{margin:0;font-size:15px;font-weight:650}.ch small{color:var(--mu)}
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;background:linear-gradient(180deg,#25906b,#1f7a5a);color:#fff;box-shadow:0 1px 2px rgba(16,24,20,.15),inset 0 1px 0 #ffffff30;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn.s{background:#fff;color:var(--ink);border-color:var(--bd2);box-shadow:0 1px 2px rgba(16,24,20,.05)}
+.btn.d{background:#fdecec;color:#b91c1c;border-color:#f5c9c9;box-shadow:none}
+.btn.w{background:#fff3e0;color:#b45309;border-color:#f3d5a8;box-shadow:none}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.blk{width:100%}
+label{display:block;font-size:12.5px;font-weight:600;color:#3e4c45;margin-bottom:6px}
+input,select,textarea{width:100%;height:40px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{height:96px;padding:10px 12px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #1f7a5a22}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.grid{display:grid;gap:18px}
+.c2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.c32{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.c5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 9px;border-radius:99px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.pill.obs{--c:var(--obs)}.pill.rev{--c:var(--rev)}.pill.iss{--c:var(--iss)}.pill.wait{--c:var(--wait)}.pill.resp{--c:var(--resp)}.pill.closed{--c:var(--closed)}.pill.rej{--c:var(--rej)}
+.tag{display:inline-block;padding:2px 9px;border-radius:7px;background:#eef1ef;color:#44524b;font-size:12px;font-weight:600}
+.tag.hi{background:#fdecec;color:#b91c1c}.tag.md{background:#fff3e0;color:#b45309}.tag.lo{background:#e8f3ee;color:#1f7a5a}.tag.bl{background:#e8effd;color:#2563eb}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g-s);color:var(--g);font-size:11px;font-weight:700;flex-shrink:0}
+.bt{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-size:11px;font-weight:700;flex-shrink:0}
+.seg{display:inline-flex;background:#eceff0;border-radius:10px;padding:3px}
+.seg span{padding:5px 13px;border-radius:8px;font-weight:600;color:var(--mu);font-size:13px;cursor:pointer}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--bd);padding:0 20px}
+.tabs span{padding:13px 0;font-weight:600;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tabs span.on{color:var(--g);border-color:var(--g)}
+.tabs em{font-style:normal;background:#eef1ef;border-radius:99px;padding:0 7px;font-size:11.5px;margin-inline-start:6px}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:600;padding:11px 16px;background:#fafbfa;border-bottom:1px solid var(--bd)}
+td{padding:13px 16px;border-bottom:1px solid #eef1ef;vertical-align:middle}
+tbody tr:last-child td{border:0}
+tr.k{cursor:pointer}tr.k:hover td{background:#f9fbfa}
+.cell{display:flex;gap:11px;align-items:center}.cell b{display:block;font-weight:600;line-height:1.25}.cell small{color:var(--mu)}
+.mu{color:var(--mu)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 12px;border:1px dashed var(--bd2);border-radius:99px;color:#3e4c45;font-weight:500;background:#fff;font-size:13px}
+.chip.on{border:1px solid var(--g);background:var(--g-s);color:var(--g);font-weight:600}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--bd);color:var(--mu);font-size:13px}
+.pg{display:flex;gap:4px}.pg span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:600;cursor:pointer}.pg .on{background:var(--g);color:#fff}
+/* kpi */
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi .ki{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--g-s);color:var(--g);margin-bottom:12px}
+.kpi small{color:var(--mu);font-weight:500}.kpi b{display:block;font-size:30px;letter-spacing:-.8px;line-height:1.15;margin:2px 0 6px}
+.dl{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;direction:ltr;unicode-bidi:isolate;display:inline-block}.dl.up{background:#e8f3ee;color:#15803d}.dl.dn{background:#fdecec;color:#b91c1c}
+.kpi svg.sp{position:absolute;inset-inline-end:14px;bottom:16px}
+.bar{height:8px;border-radius:99px;background:#e9edea;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fa57d,#1f7a5a)}
+.bar.w i{background:linear-gradient(90deg,#f59e0b,#ea580c)}.bar.r i{background:linear-gradient(90deg,#ef4444,#b91c1c)}
+.hb{display:grid;grid-template-columns:96px 1fr 34px;gap:12px;align-items:center;margin:11px 0}.hb span{color:#3e4c45}.hb b{text-align:end}
+.leg{display:flex;flex-direction:column;gap:11px}.leg div{display:flex;justify-content:space-between;align-items:center}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:9px}
+/* stepper */
+.stp{display:flex;align-items:center;padding:20px}
+.stp .s{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;min-width:92px;text-align:center;font-size:12.5px;color:var(--mu);font-weight:500}
+.stp .s i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eef1ef;color:var(--mu);font-style:normal;font-weight:700;font-size:12px}
+.stp .s.dn i{background:var(--g);color:#fff}.stp .s.dn{color:var(--ink)}
+.stp .s.cur i{background:#fff;border:2px solid var(--wait);color:var(--wait);box-shadow:0 0 0 4px #ea580c1f}.stp .s.cur{color:var(--ink);font-weight:700}
+.stp .ln{flex:1;height:2px;background:#e3e8e5;min-width:12px;margin-bottom:24px}.stp .ln.dn{background:var(--g)}
+.tl{padding:6px 20px 20px}.tl .e{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.tl .e:not(:last-child):before{content:"";position:absolute;inset-inline-start:15px;top:32px;bottom:2px;width:2px;background:#e3e8e5}
+.tl .e i{width:32px;height:32px;border-radius:50%;background:var(--g-s);color:var(--g);display:grid;place-items:center;flex-shrink:0}
+.tl .e b{display:block;font-weight:600}.tl .e small{color:var(--mu)}
+.dd{display:grid;grid-template-columns:130px 1fr;gap:11px 12px;padding:18px 20px}.dd dt{color:var(--mu)}.dd dd{margin:0;font-weight:600}
+/* media */
+.ph-img{border-radius:12px;background:linear-gradient(135deg,#183a30,#0c1f19 60%,#25483c);position:relative;overflow:hidden;display:grid;place-items:center;color:#ffffff55}
+.ph-img:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 4px)}
+.ph-img span{position:absolute;bottom:8px;inset-inline-start:10px;font:11px ui-monospace,monospace;color:#cfe7dc;background:#00000066;padding:1px 7px;border-radius:5px}
+.ph-img em{position:absolute;top:8px;inset-inline-end:10px;font:700 10px ui-monospace,monospace;color:#fff;background:#dc2626;padding:1px 7px;border-radius:5px;font-style:normal}
+.ph-img .box{position:absolute;border:2px solid #fbbf24;border-radius:4px;box-shadow:0 0 0 1px #0006;inset-inline-start:28%;top:24%;width:34%;height:50%}
+.ph-img .box b{position:absolute;top:-20px;inset-inline-start:-2px;background:#fbbf24;color:#2a1d00;font-size:10.5px;padding:0 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.thumbs{display:flex;gap:10px}.thumbs .ph-img{width:96px;height:68px;flex-shrink:0;border:2px solid transparent}.thumbs .ph-img.on{border-color:var(--g)}
+.drop{border:1.5px dashed #b9c6bf;border-radius:14px;background:#fafcfb;padding:26px;text-align:center;color:var(--mu)}
+.drop .ic{color:var(--g);margin-bottom:6px}.drop b{color:var(--ink)}
+.file{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:10px}
+.file .bar{height:5px;margin-top:5px}
+.sw{width:38px;height:22px;border-radius:99px;background:#cdd5d0;position:relative;flex-shrink:0}.sw:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:.15s}
+.sw.on{background:var(--g)}.sw.on:after{inset-inline-start:19px}
+.note{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1px solid #f2dfaa;color:#6b4e0a;border-radius:12px;padding:12px 14px}
+.note.g{background:var(--g-s);border-color:#c5e0d3;color:#14573f}
+.sep{height:1px;background:var(--bd);margin:16px 0}
+.qi{padding:14px 16px;border-bottom:1px solid #eef1ef;cursor:pointer;display:flex;gap:12px}.qi.on{background:var(--g-s);box-shadow:inset 3px 0 0 var(--g)}[dir=rtl] .qi.on{box-shadow:inset -3px 0 0 var(--g)}
+/* canvas */
+.cv{zoom:.84;position:relative;direction:ltr;background:radial-gradient(#cfd8d3 1px,transparent 1px) 0 0/20px 20px,#fafbfa;border-radius:12px;height:330px;overflow:hidden}
+.nd{position:absolute;width:150px;height:64px;background:#fff;border:1px solid var(--bd2);border-radius:12px;box-shadow:var(--sh);padding:9px 11px;display:flex;gap:9px;align-items:center;direction:inherit}
+.nd.sel{border:2px solid var(--g);box-shadow:0 0 0 4px #1f7a5a1c}
+.nd .bt{width:28px;height:28px;border-radius:8px}.nd b{font-size:12.5px;display:block;line-height:1.2}.nd small{font-size:11px;color:var(--mu)}
+.cv svg{position:absolute;inset:0;pointer-events:none}
+/* tree */
+.tr{list-style:none;margin:0;padding:0}.tr ul{list-style:none;margin:0;padding-inline-start:26px;border-inline-start:1.5px solid #dfe5e1;margin-inline-start:16px}
+.tn{display:flex;gap:11px;align-items:center;padding:8px 10px;border-radius:10px;margin:2px 0;cursor:pointer}.tn:hover{background:#f4f7f5}.tn.on{background:var(--g-s)}
+.tn .cnt{margin-inline-start:auto;color:var(--mu);font-size:12px}
+.diff{background:#0f1a15;color:#cfe7dc;border-radius:10px;padding:12px 14px;font:12.5px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.diff .a{color:#86efac}.diff .r{color:#fca5a5}
+.ev2{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff}.ev2 .b{padding:12px 14px}
+/* login */
+.lg{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.lg .l{background:linear-gradient(160deg,#0e2a21,#0a1f18);color:#cfe3da;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lg .l:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;border:1px solid #ffffff10;inset-inline-end:-160px;top:-140px;box-shadow:0 0 0 70px #ffffff05,0 0 0 140px #ffffff04}
+.lg h2{font-size:34px;line-height:1.3;color:#fff;margin:0 0 14px;letter-spacing:-.5px;position:relative}
+.lg .r{display:grid;place-items:center;background:#fff;padding:40px}
+.lg .r form{width:100%;max-width:380px}
+@media(max-width:980px){.side{position:fixed;z-index:50;inset-inline-start:-270px;transition:.2s}.side.open{inset-inline-start:0}.menu{display:grid}.srch{display:none}.top{padding:0 16px}.page{padding:20px 16px}.lg{grid-template-columns:1fr}.lg .l{display:none}.c32{grid-template-columns:1fr}.c2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+let L='ar';try{L=localStorage.lang||'ar'}catch(e){}
+const t=(a,e)=>L==='ar'?a:e;
+const P={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',plus:'M12 5v14M5 12h14',eye:'M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',msg:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',ok:'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',flow:'M5 4h4v4H5zM15 16h4v4h-4zM7 8v3a2 2 0 0 0 2 2h6a2 2 0 0 1 2 2v1',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',scale:'M12 3v18M5 21h14M5 7l7-4 7 4M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',org:'M9 3h6v6H9zM2 15h6v6H2zM16 15h6v6h-6zM12 9v3M5 15v-3h14v3',users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',chart:'M18 20V10M12 20V4M6 20v-6',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',up:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',dl:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',filt:'M22 3H2l8 9.5V19l4 2v-8.5z',chev:'M9 18l6-6-6-6',x:'M18 6L6 18M6 6l12 12',warn:'M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',globe:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20',menu:'M3 6h18M3 12h18M3 18h18',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',img:'M3 5h18v14H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 19',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',dots:'M12 12h.01M19 12h.01M5 12h.01',check:'M20 6L9 17l-5-5',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
+const CO=[['إبراق','Ibraq','IB','#1f7a5a'],['ماتش','Match','MA','#2563eb'],['سالفة','Salfa','SA','#b45309'],['فيلين','Feelin','FE','#7c3aed']];
+const TY=[['الإغلاق المبكر','Early closing','hi'],['استخدام الجوال','Mobile phone use','md'],['عدم ارتداء الزي','Uniform violation','lo'],['نظافة الفرع','Branch cleanliness','md']];
+const PE=[['فهد السالم','Fahad Al-Salem','FS'],['نورة العتيبي','Noura Al-Otaibi','NO'],['خالد الحربي','Khalid Al-Harbi','KH'],['ريم القحطاني','Reem Al-Qahtani','RQ'],['سلمان الدوسري','Salman Al-Dosari','SD']];
+const RG=[['الوسطى','Central'],['الغربية','Western'],['الشرقية','Eastern'],['الجنوبية','Southern'],['الشمالية','Northern'],['الإمارات','UAE'],['عُمان','Oman'],['الكويت','Kuwait'],['البحرين','Bahrain']];
+const ST={obs:['بانتظار المراجعة','Observed'],rev:['قيد المراجعة','Under review'],iss:['صادرة','Issued'],wait:['بانتظار الإفادة','Awaiting response'],resp:['تم تقديم الإفادة','Response submitted'],closed:['مغلقة','Closed'],rej:['مرفوضة','Rejected']};
+const V=[
+{id:'V-1041',co:0,b:['الرياض - العليا','Riyadh – Olaya'],ty:0,d:'2026-12-18',s:'wait',sla:[62,'متبقي ٣ أيام','3 days left',''],p:1},
+{id:'V-1040',co:1,b:['جدة - الروضة','Jeddah – Rawdah'],ty:1,d:'2026-12-17',s:'resp',sla:[100,'تم الرد','Responded',''],p:2},
+{id:'V-1039',co:2,b:['الدمام - الشاطئ','Dammam – Shatie'],ty:2,d:'2026-12-17',s:'rev',sla:[30,'قيد المراجعة','In review',''],p:1},
+{id:'V-1038',co:3,b:['دبي - مارينا','Dubai – Marina'],ty:3,d:'2026-12-15',s:'iss',sla:[88,'متأخرة يومان','2 days overdue','r'],p:3},
+{id:'V-1037',co:0,b:['الكويت - السالمية','Kuwait – Salmiya'],ty:0,d:'2026-12-14',s:'closed',sla:[100,'أُغلقت في ٤ أيام','Closed in 4d',''],p:4},
+{id:'V-1036',co:1,b:['أبها - المنهل','Abha – Manhal'],ty:1,d:'2026-12-12',s:'rej',sla:[0,'—','—',''],p:2},
+{id:'V-1035',co:2,b:['تبوك - المروج','Tabuk – Muruj'],ty:2,d:'2026-12-11',s:'obs',sla:[12,'بانتظار المراجع','Awaiting reviewer','w'],p:0}];
+const pill=s=>`<span class="pill ${s}"><i></i>${t(...ST[s])}</span>`;
+const av=(i,c)=>`<span class="av" ${c?`style="background:${c}22;color:${c}"`:''}>${PE[i][2]}</span>`;
+const bt=i=>`<span class="bt" style="--c:${CO[i][3]}">${CO[i][2]}</span>`;
+const bar=(p,c='')=>`<div class="bar ${c}"><i style="width:${p}%"></i></div>`;
+const spark=(d,c='#1f7a5a')=>{const m=Math.max(...d),n=d.length;return `<svg class="sp" width="84" height="32" viewBox="0 0 84 32" style="direction:ltr"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${d.map((v,i)=>`${i*84/(n-1)},${30-v/m*26}`).join(' ')}"/></svg>`};
+const kpi=(i,l,v,dl,up,sp,c)=>`<div class="card kpi"><div class="ki">${ic(i,19)}</div><small>${l}</small><b>${v}</b><span class="dl ${up?'up':'dn'}">${dl}</span>${spark(sp,c)}</div>`;
+function area(S,w=620,h=230){const n=S[0].d.length,mx=Math.max(...S.flatMap(s=>s.d))*1.15,px=i=>34+i*(w-48)/(n-1),py=v=>h-28-v/mx*(h-48);let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="direction:ltr"><defs>${S.map((s,k)=>`<linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.c}" stop-opacity=".25"/><stop offset="1" stop-color="${s.c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>`;
+for(let k=0;k<5;k++){const y=20+k*(h-48)/4;o+=`<line x1="34" x2="${w-14}" y1="${y}" y2="${y}" stroke="#e8ece9"/><text x="0" y="${y+4}" font-size="10.5" fill="#8a9690">${Math.round(mx*(1-k/4))}</text>`}
+S.forEach((s,k)=>{const l=s.d.map((v,i)=>`${i?'L':'M'}${px(i)} ${py(v)}`).join(' ');o+=`<path d="${l} L${px(n-1)} ${h-28} L${px(0)} ${h-28}Z" fill="url(#g${k})"/><path d="${l}" fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`});
+['1','5','10','15','20','25','30'].forEach((x,i)=>o+=`<text x="${px(i*(n-1)/6)}" y="${h-8}" font-size="10.5" fill="#8a9690" text-anchor="middle">${x}</text>`);return o+'</svg>'}
+function donut(sg,c,sub){const r=44,C=2*Math.PI*r,tot=sg.reduce((a,b)=>a+b.v,0);let off=0,o=`<svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#eef1ef" stroke-width="13"/>`;sg.forEach(s=>{const l=s.v/tot*C;o+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.c}" stroke-width="13" stroke-dasharray="${l-2} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});return o+`<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#101814">${c}</text><text x="60" y="74" text-anchor="middle" font-size="9.5" fill="#66756e">${sub}</text></svg>`}
+const hb=(l,v,m,c='')=>`<div class="hb"><span>${l}</span>${bar(v/m*100,c)}<b>${v}</b></div>`;
+const ph=(cap,box,rec,cls='',st='')=>`<div class="ph-img ${cls}" style="${st}">${ic('cam',26)}${box?`<div class="box"><b>${box}</b></div>`:''}${rec?'<em>REC</em>':''}<span>${cap}</span></div>`;
+const head=(h,s,a='')=>`<div class="ph"><div><h1>${h}</h1><p>${s}</p></div><div class="row">${a}</div></div>`;
+const B=(txt,ico,c='')=>`<button class="btn ${c}">${ico?ic(ico,16):''}${txt}</button>`;
+const BG=(txt,go_,ico,c='')=>`<button class="btn ${c}" onclick="go('${go_}')">${ico?ic(ico,16):''}${txt}</button>`;
+const chev=`<span class="flip mu">${ic('chev',16)}</span>`;
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const filt=()=>`<div class="chips"><span class="chip on">${ic('filt',14)} ${t('الكل','All')}</span><span class="chip">${t('الشركة','Company')} ▾</span><span class="chip">${t('المنطقة','Region')} ▾</span><span class="chip">${t('نوع المخالفة','Type')} ▾</span><span class="chip">${t('آخر ٣٠ يومًا','Last 30 days')} ▾</span></div>`;
+const vrows=a=>a.map(v=>`<tr class="k" onclick="go('violation')"><td><span class="mono">${v.id}</span></td><td><div class="cell">${bt(v.co)}<div><b>${t(...v.b)}</b><small>${t(CO[v.co][0],CO[v.co][1])}</small></div></div></td><td>${t(TY[v.ty][0],TY[v.ty][1])}</td><td class="mu">${v.d}</td><td style="width:170px"><small class="${v.sla[3]=='r'?'':'mu'}" style="${v.sla[3]=='r'?'color:#b91c1c;font-weight:600':''}">${t(v.sla[1],v.sla[2])}</small>${bar(v.sla[0],v.sla[3])}</td><td>${pill(v.s)}</td><td>${chev}</td></tr>`).join('');
+const vhead=()=>`<thead><tr><th>#</th><th>${t('الفرع','Branch')}</th><th>${t('نوع المخالفة','Type')}</th><th>${t('الرصد','Observed')}</th><th>SLA</th><th>${t('الحالة','Status')}</th><th></th></tr></thead>`;
+const prog=(cur,S=[['الرصد','Observed'],['المراجعة','Review'],['الإصدار','Issued'],['الإفادة','Response'],['الاعتماد','Approval'],['الإغلاق','Closed']])=>{return `<div class="stp">${S.map((s,i)=>`${i?`<div class="ln ${i<=cur?'dn':''}"></div>`:''}<div class="s ${i<cur?'dn':i==cur?'cur':''}"><i>${i<cur?ic('check',15):i+1}</i>${t(...s)}</div>`).join('')}</div>`};
+const tab=(a,on=0)=>`<div class="tabs">${a.map((x,i)=>`<span class="${i==on?'on':''}">${x}</span>`).join('')}</div>`;
+const L2=(a,b)=>t(a,b);
+
+const S={};
+S.login=()=>`<div class="lg"><div class="l"><div class="logo" style="border:0"><i>${ic('shield',20)}</i><div><b>${t('الضبط الإداري والمراقبة','Admin Control & Monitoring')}</b><small>${t('منصة مخالفات الفروع','Branch Violations Platform')}</small></div></div>
+<div style="position:relative"><h2>${t('من الرصد إلى الإغلاق،<br>كل خطوة موثّقة.','From observation to closure,<br>every step on record.')}</h2><p style="max-width:440px;color:#9dbbae">${t('أربع شركات، تسع مناطق، ومئات الفروع في منصة واحدة بمسار عمل ومواعيد وسجل تدقيق كامل.','Four brands, nine regions and hundreds of branches in one platform — workflows, SLAs and a full audit trail.')}</p></div>
+<div class="row" style="gap:30px;position:relative">${[['4',t('شركات','Brands')],['9',t('مناطق','Regions')],['100%',t('موثّق','Audited')]].map(x=>`<div><b style="color:#fff;font-size:26px;display:block">${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div></div>
+<div class="r"><form onsubmit="return false"><h1 style="margin:0 0 6px;font-size:26px">${t('مرحبًا بعودتك','Welcome back')}</h1><p class="mu" style="margin:0 0 26px">${t('سجّل الدخول بحساب فريق العمل','Sign in with your staff account')}</p>
+<button class="btn s blk" style="margin-bottom:16px">${ic('globe',16)} ${t('الدخول عبر الحساب المؤسسي (SSO)','Continue with company SSO')}</button>
+<div class="row" style="color:var(--mu);margin-bottom:16px"><div class="sep" style="flex:1;margin:0"></div>${t('أو','or')}<div class="sep" style="flex:1;margin:0"></div></div>
+<div style="margin-bottom:14px"><label>${t('البريد الإلكتروني','Email')}</label><input value="reviewer@company.com"></div>
+<div style="margin-bottom:14px"><label>${t('كلمة المرور','Password')}</label><input type="password" value="••••••••••"></div>
+<div class="row" style="justify-content:space-between;margin-bottom:20px"><label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" style="width:16px;height:16px"> ${t('تذكرني','Remember me')}</label><a style="color:var(--g);font-weight:600">${t('نسيت كلمة المرور؟','Forgot password?')}</a></div>
+<button class="btn blk" style="height:44px" onclick="go('dashboard')">${t('تسجيل الدخول','Sign in')}</button><p class="mu" style="text-align:center;margin-top:18px;font-size:12.5px">${ic('lock',13)} ${t('التحقق بخطوتين مفعّل لهذا الحساب','Two-factor verification enabled')}</p></form></div></div>`;
+
+S.dashboard=()=>head(t('لوحة المتابعة','Dashboard'),t('نظرة شاملة على أداء الفروع — الأحد ٢٠ ديسمبر ٢٠٢٦','Branch compliance overview — Sun, 20 Dec 2026'),`<div class="seg"><span>${t('٧ أيام','7d')}</span><span class="on">${t('٣٠ يومًا','30d')}</span><span>${t('٩٠ يومًا','90d')}</span></div>${B(t('تصدير','Export'),'dl','s')}`)+`
+<div class="grid c5" style="margin-bottom:18px">${kpi('list',t('إجمالي المخالفات','Total violations'),128,'▲ 12%',0,[4,6,5,8,7,10,9,12])}${kpi('eye',t('بانتظار المراجعة','Awaiting review'),14,'▼ 8%',1,[9,8,9,7,8,6,7,5],'#2563eb')}${kpi('msg',t('بانتظار إفادة الفرع','Awaiting branch'),23,'▲ 4%',0,[5,6,6,7,8,7,9,10],'#ea580c')}${kpi('warn',t('متأخرة عن SLA','Overdue'),6,'▼ 25%',1,[9,8,7,8,6,5,5,4],'#b91c1c')}${kpi('clock',t('متوسط مدة الإغلاق','Avg. days to close'),'4.2',t('▼ 0.6 يوم','▼ 0.6d'),1,[7,6,7,6,5,5,4,4])}</div>
+<div class="grid c32" style="margin-bottom:18px"><div class="card"><div class="ch"><div><h3>${t('المخالفات المصدرة مقابل المغلقة','Issued vs closed')}</h3><small>${t('يوميًا — آخر ٣٠ يومًا','Daily — last 30 days')}</small></div><div class="row mu"><span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#1f7a5a"></i>${t('مصدرة','Issued')}</span><span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:#c9a84c"></i>${t('مغلقة','Closed')}</span></div></div><div class="pad">${area([{d:[8,12,9,15,11,18,14,20,16,24,19,22,17,26,21,25,20,28,23,30,26,24,29,27,32,28,31,26,34,30],c:'#1f7a5a'},{d:[5,7,8,9,10,9,12,11,14,13,15,14,17,16,18,17,19,21,20,22,21,23,22,25,24,26,25,27,28,29],c:'#c9a84c'}])}</div></div>
+<div class="card"><div class="ch"><h3>${t('حسب الحالة','By status')}</h3></div><div class="pad row" style="gap:24px;flex-wrap:nowrap">${donut([{v:23,c:'#ea580c'},{v:14,c:'#2563eb'},{v:19,c:'#7c3aed'},{v:62,c:'#15803d'},{v:10,c:'#b45309'}],128,t('مخالفة','total'))}<div class="leg" style="flex:1">${[['#ea580c',t('بانتظار الإفادة','Awaiting'),23],['#2563eb',t('قيد المراجعة','Review'),14],['#7c3aed',t('تم الرد','Responded'),19],['#15803d',t('مغلقة','Closed'),62],['#b45309',t('صادرة','Issued'),10]].map(x=>`<div><span><i style="background:${x[0]}"></i>${x[1]}</span><b>${x[2]}</b></div>`).join('')}</div></div></div></div>
+<div class="grid c2"><div class="card"><div class="ch"><h3>${t('حسب المنطقة','By region')}</h3><small>${t('الأعلى ٦','Top 6')}</small></div><div class="pad">${[[0,40],[1,28],[2,22],[5,14],[3,12],[7,8]].map(([i,v])=>hb(t(...RG[i]),v,40)).join('')}</div></div>
+<div class="card"><div class="ch"><h3>${t('الفروع الأعلى مخالفات','Top offending branches')}</h3><a style="color:var(--g);font-weight:600" href="#/reports">${t('عرض الكل','View all')}</a></div><table><tbody>${[[0,V[0].b,9,'+3'],[1,V[1].b,7,'+1'],[3,V[3].b,5,'+2'],[2,V[2].b,4,'0']].map((r,i)=>`<tr><td style="width:36px" class="mu"><b>${i+1}</b></td><td><div class="cell">${bt(r[0])}<div><b>${t(...r[1])}</b><small>${t(CO[r[0]][0],CO[r[0]][1])}</small></div></div></td><td><b>${r[2]}</b> <small class="mu">${t('مخالفات','violations')}</small></td><td><span class="dl ${r[3]=='0'?'up':'dn'}">${r[3]}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+
+S.violations=()=>head(t('المخالفات','Violations'),t('جميع المخالفات ضمن نطاق صلاحياتك','All violations within your scope'),`${B(t('تصدير','Export'),'dl','s')}${BG(t('رصد جديد','New observation'),'submit','plus')}`)+`
+<div class="card"><div class="pad" style="padding-bottom:0"><div class="row" style="justify-content:space-between;margin-bottom:14px">${filt()}<div class="srch" style="margin:0;width:240px"><input placeholder="${t('بحث…','Search…')}">${ic('search',16)}</div></div></div>
+${tab([`${t('الكل','All')}<em>128</em>`,`${t('مهامي','Assigned to me')}<em>9</em>`,`${t('متأخرة','Overdue')}<em>6</em>`,`${t('بانتظار الإفادة','Awaiting response')}<em>23</em>`,`${t('مغلقة','Closed')}<em>62</em>`])}
+<table>${vhead()}<tbody>${vrows(V)}</tbody></table><div class="foot"><span>${t('عرض ١–٧ من ١٢٨','Showing 1–7 of 128')}</span><div class="pg"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>19</span><span>›</span></div></div></div>`;
+
+S.submit=()=>head(t('رصد جديد','New observation'),t('أضف مخالفة أو أكثر لفرع واحد مع الدليل','Log one or more violations for a branch, with evidence'))+`
+<div class="card" style="margin-bottom:18px">${prog(1,[['الفرع','Branch'],['المخالفات والدليل','Violations & evidence'],['المراجعة','Review']])}</div>
+<div class="grid c32"><div><div class="card" style="margin-bottom:18px"><div class="ch"><h3>${t('١. بيانات الفرع','1. Branch')}</h3><span class="tag lo">${ic('check',12)} ${t('مكتمل','Done')}</span></div><div class="pad fg">
+<div><label>${t('الشركة','Company')}</label><select>${opts(CO.map(c=>t(c[0],c[1])))}</select></div><div><label>${t('المنطقة','Region')}</label><select>${opts(RG.map(r=>t(...r)))}</select></div>
+<div><label>${t('المدينة','City')}</label><select><option>${t('الرياض','Riyadh')}</option></select></div><div><label>${t('الفرع','Branch')}</label><select><option>${t('العليا — فرع ٢١٤','Olaya — Branch 214')}</option></select></div>
+<div style="grid-column:1/-1"><label>${t('تاريخ ووقت الرصد (توقيت السعودية)','Observed at (KSA time)')}</label><input type="datetime-local" value="2026-12-20T12:19"></div></div></div>
+<div class="card"><div class="ch"><h3>${t('٢. المخالفات والدليل','2. Violations & evidence')}</h3>${B(t('إضافة مخالفة','Add violation'),'plus','s sm')}</div><div class="pad">
+<div class="fg" style="margin-bottom:16px"><div><label>${t('نوع المخالفة','Violation type')}</label><select>${opts(TY.map(x=>t(x[0],x[1])))}</select></div><div><label>${t('الخطورة','Severity')}</label><input value="${t('عالية (من النوع)','High (from type)')}" disabled></div></div>
+<div style="margin-bottom:16px"><label>${t('وصف المخالفة','Description')}</label><textarea placeholder="${t('اكتب ما شاهدته بإيجاز…','Describe what you observed…')}"></textarea></div>
+<label>${t('الدليل','Evidence')}</label><div class="drop">${ic('up',28)}<div><b>${t('اسحب الملفات هنا','Drag files here')}</b> ${t('أو','or')} <a style="color:var(--g);font-weight:600">${t('تصفّح','browse')}</a></div><small>${t('صور وفيديو وPDF — حتى ٢٠٠ ميجابايت','Photos, video, PDF — up to 200 MB')}</small></div>
+<div class="file">${ph('','','','','width:56px;height:42px')}<div style="flex:1"><b>IMG_0142.jpg</b> <small class="mu">2.1 MB</small>${bar(100)}</div>${ic('check',18)}</div>
+<div class="file">${ph('','','','','width:56px;height:42px')}<div style="flex:1"><b>VID_0007.mp4</b> <small class="mu">48 MB · ${t('جارٍ الرفع ٦٤٪','uploading 64%')}</small>${bar(64)}</div>${ic('x',18)}</div></div></div></div>
+<div><div class="card pad" style="position:sticky;top:84px"><h3 style="margin:0 0 14px">${t('ملخص','Summary')}</h3><div class="cell" style="margin-bottom:14px">${bt(0)}<div><b>${t('إبراق — العليا','Ibraq — Olaya')}</b><small>${t('الرياض · الوسطى','Riyadh · Central')}</small></div></div>
+<div class="sep"></div><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="mu">${t('مخالفات','Violations')}</span><b>1</b></div><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="mu">${t('ملفات الدليل','Evidence files')}</span><b>2</b></div><div class="row" style="justify-content:space-between"><span class="mu">${t('المراجع المعيّن','Assigned reviewer')}</span><b>${t('نورة العتيبي','Noura Al-Otaibi')}</b></div>
+<div class="note g" style="margin:16px 0">${ic('clock',16)}<span>${t('ستُراجع خلال يوم عمل واحد حسب SLA.','Will be reviewed within 1 business day (SLA).')}</span></div>
+${BG(t('إرسال للمراجعة','Submit for review'),'violations','send','blk')}<div style="height:8px"></div>${B(t('حفظ كمسودة','Save draft'),'','s blk')}</div></div></div>`;
+
+S.review=()=>head(t('المراجعة','Review'),t('رصد بانتظار الموظف المخوّل','Observations awaiting an authorised reviewer'),`<div class="seg"><span class="on">${t('الكل','All')} 14</span><span>${t('مهامي','Mine')} 5</span></div>`)+`
+<div class="card" style="display:grid;grid-template-columns:320px minmax(0,1fr) 330px;min-height:560px;overflow:hidden"><div style="border-inline-end:1px solid var(--bd)">
+${[V[2],V[6],V[1],V[3]].map((v,i)=>`<div class="qi ${i==0?'on':''}">${bt(v.co)}<div style="flex:1"><div class="row" style="justify-content:space-between"><b class="mono">${v.id}</b><small class="mu">${t('قبل ٢ س','2h ago')}</small></div><div>${t(...v.b)}</div><div class="row" style="margin-top:6px"><span class="tag ${TY[v.ty][2]}">${t(TY[v.ty][0],TY[v.ty][1])}</span><span class="mu" style="font-size:12px">${ic('img',12)} 3</span></div></div></div>`).join('')}</div>
+<div class="pad"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="margin:0">V-1039 · ${t('عدم ارتداء الزي','Uniform violation')}</h3><small class="mu">${t('سالفة — الدمام الشاطئ · رُصدت بواسطة فهد السالم','Salfa — Dammam Shatie · by Fahad Al-Salem')}</small></div>${pill('rev')}</div>
+${ph('CAM-04 · 2026-12-17 21:42:08','','1','',"height:310px")}<div class="thumbs" style="margin-top:12px">${ph('1','','1','on')}${ph('2','','')}${ph('3','','')}</div>
+<p style="margin:16px 0 0"><b>${t('الوصف','Description')}:</b> ${t('الموظف على الكاشير بدون الزي الرسمي أثناء ساعات الذروة.','Cashier employee not wearing the official uniform during peak hours.')}</p></div>
+<div style="border-inline-start:1px solid var(--bd);padding:20px;background:#fafbfa"><h3 style="margin:0 0 14px">${t('قرار المراجعة','Decision')}</h3>
+<div class="fg" style="grid-template-columns:1fr;margin-bottom:14px"><div><label>${t('نوع المخالفة (تأكيد)','Confirm type')}</label><select>${opts(TY.map(x=>t(x[0],x[1])))}</select></div><div><label>${t('ملاحظة / سبب','Note / reason')}</label><textarea></textarea></div></div>
+<div class="note" style="margin-bottom:16px">${ic('warn',16)}<span>${t('السبب إلزامي عند الرفض أو طلب دليل.','A reason is required to reject or request evidence.')}</span></div>
+${BG(t('إصدار المخالفة','Issue violation'),'violation','check','blk')}<div style="height:8px"></div>${B(t('طلب دليل إضافي','Request more evidence'),'','w blk')}<div style="height:8px"></div>${B(t('رفض الرصد','Reject'),'x','d blk')}</div></div>`;
+
+S.violation=()=>`<div class="row mu" style="margin-bottom:12px"><a href="#/violations">${t('المخالفات','Violations')}</a><span class="flip">${ic('chev',14)}</span><b style="color:var(--ink)" class="mono">V-1041</b></div>`+head(t('الإغلاق المبكر','Early closing')+' · V-1041',t('إبراق — الرياض، العليا · فرع ٢١٤','Ibraq — Riyadh, Olaya · Branch 214'),`${pill('wait')}${BG(t('تسجيل الإفادة','Record response'),'response','msg')}${B('','dots','s')}`)+`
+<div class="card" style="margin-bottom:18px">${prog(3)}</div>
+<div class="grid c32"><div><div class="card" style="margin-bottom:18px">${tab([t('نظرة عامة','Overview'),`${t('الأدلة','Evidence')}<em>3</em>`,t('الإفادة','Response'),t('النشاط','Activity')])}<div class="pad"><h3 style="margin:0 0 6px">${t('الوصف','Description')}</h3><p class="mu" style="margin:0 0 18px">${t('أُغلق الفرع قبل الموعد الرسمي بـ ٤٥ دقيقة، وظهر ذلك في تسجيلات الكاميرا.','Branch closed 45 minutes before official time, confirmed on camera footage.')}</p>
+<h3 style="margin:0 0 10px">${t('الأدلة','Evidence')}</h3><div class="row" style="gap:12px">${ph('CAM-02 · 22:10','','1','',"width:200px;height:130px")}${ph('IMG_0142','','','',"width:200px;height:130px")}${ph('VID_0007','','1','',"width:200px;height:130px")}</div></div></div>
+<div class="card"><div class="ch"><h3>${t('سجل النشاط','Activity')}</h3><small>${t('غير قابل للتعديل','Immutable')}</small></div><div class="tl">
+${[['send',t('أُصدرت المخالفة — بانتظار الإفادة','Issued — awaiting response'),t('نورة العتيبي','Noura Al-Otaibi')+' · 2026-12-19 09:30'],['eye',t('بدأت المراجعة','Review started'),t('نورة العتيبي','Noura Al-Otaibi')+' · 2026-12-19 09:10'],['cam',t('رُفع الرصد مع ٣ ملفات','Observation submitted with 3 files'),t('فهد السالم','Fahad Al-Salem')+' · 2026-12-18 22:40']].map(e=>`<div class="e"><i>${ic(e[0],15)}</i><div><b>${e[1]}</b><small>${e[2]}</small></div></div>`).join('')}</div></div></div>
+<div><div class="card pad" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div><small class="mu">${t('الموعد النهائي للإفادة','Response due')}</small><b style="font-size:22px;display:block">2026-12-23</b></div><span class="tag md">${t('٣ أيام','3 days')}</span></div><div style="height:12px"></div>${bar(62,'w')}<small class="mu" style="display:block;margin-top:8px">${t('انقضى ٦٢٪ من المدة','62% of SLA elapsed')}</small></div>
+<div class="card"><div class="ch"><h3>${t('التفاصيل','Details')}</h3></div><dl class="dd">${[[t('الخطورة','Severity'),`<span class="tag hi">${t('عالية','High')}</span>`],[t('تاريخ الرصد','Observed'),'2026-12-18 22:10'],[t('المراقب','Monitor'),t('فهد السالم','Fahad Al-Salem')],[t('المراجع','Reviewer'),t('نورة العتيبي','Noura Al-Otaibi')],[t('مشرف الفرع','Supervisor'),t('خالد الحربي','Khalid Al-Harbi')],[t('تكرار الفرع','Repeats (90d)'),'<b style="color:#b91c1c">3</b>']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></div></div>`;
+
+S.response=()=>head(t('إفادة الفرع','Branch response'),t('يرى مشرف الفرع مخالفات فرعه فقط','Supervisors only see their own branch'))+`
+<div class="grid c32"><div class="card"><div class="ch"><div class="cell">${bt(0)}<div><b>V-1041 · ${t('الإغلاق المبكر','Early closing')}</b><small>${t('إبراق — العليا','Ibraq — Olaya')}</small></div></div>${pill('wait')}</div><div class="pad">
+<div class="note" style="margin-bottom:18px">${ic('clock',16)}<span>${t('الموعد النهائي ٢٠٢٦-١٢-٢٣ — متبقي ٣ أيام','Due 2026-12-23 — 3 days left')}</span></div>
+<label>${t('الأدلة المرفوعة من المراقبة','Monitoring evidence')}</label><div class="thumbs" style="margin-bottom:20px">${ph('1','','1')}${ph('2','','')}${ph('3','','1')}</div>
+<div style="margin-bottom:16px"><label>${t('الإجراء المتخذ','Action taken')} *</label><textarea style="height:120px" placeholder="${t('ما الذي تم فعله لمعالجة المخالفة؟','What was done to address the violation?')}"></textarea></div>
+<label>${t('إثبات الإجراء (اختياري)','Proof of action (optional)')}</label><div class="drop">${ic('up',26)}<div><b>${t('أضف ملفات الإثبات','Add proof files')}</b></div></div><div style="height:20px"></div>
+<div class="row" style="justify-content:flex-end">${B(t('حفظ كمسودة','Save draft'),'','s')}${BG(t('إرسال الإفادة','Submit response'),'violation','send')}</div></div></div>
+<div class="card pad"><h3 style="margin:0 0 14px">${t('مخالفاتي المفتوحة','My open violations')}</h3>${[V[0],V[3]].map(v=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-top:1px solid var(--bd)"><div><b class="mono">${v.id}</b><div class="mu">${t(TY[v.ty][0],TY[v.ty][1])}</div></div>${pill(v.s)}</div>`).join('')}</div></div>`;
+
+S.approval=()=>head(t('اعتماد الإغلاق','Closure approval'),t('إفادات بانتظار الإدارة','Responses awaiting management'),`<span class="tag bl">3 ${t('بانتظار','pending')}</span>`)+`
+<div class="card" style="display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden;min-height:520px"><div style="border-inline-end:1px solid var(--bd)">${[V[1],V[0],V[3]].map((v,i)=>`<div class="qi ${i==0?'on':''}">${bt(v.co)}<div style="flex:1"><b class="mono">${v.id}</b><div>${t(...v.b)}</div><small class="mu">${t(TY[v.ty][0],TY[v.ty][1])}</small></div></div>`).join('')}</div>
+<div class="pad"><div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 style="margin:0">V-1040 · ${t('استخدام الجوال','Mobile phone use')}</h3><small class="mu">${t('ماتش — جدة الروضة','Match — Jeddah Rawdah')}</small></div>${pill('resp')}</div>
+<div class="grid c2" style="margin-bottom:18px"><div><label>${t('الرصد الأصلي','Original observation')}</label>${ph('CAM-07','','1','',"height:170px")}</div><div><label>${t('إثبات الفرع','Branch proof')}</label>${ph('PROOF-01','','','',"height:170px")}</div></div>
+<div class="ev2" style="margin-bottom:18px"><div class="b"><div class="cell" style="margin-bottom:8px">${av(2)}<div><b>${t('خالد الحربي — مشرف الفرع','Khalid Al-Harbi — Supervisor')}</b><small class="mu">2026-12-19 16:05</small></div></div><p style="margin:0">${t('تم توجيه الموظف وأخذ تعهد خطي بعدم التكرار، وتم تعميم السياسة على الفريق.','Employee counselled, written undertaking obtained, and policy re-circulated to the team.')}</p></div></div>
+<label>${t('ملاحظة الإدارة','Management note')}</label><textarea></textarea><div style="height:16px"></div><div class="row" style="justify-content:flex-end">${B(t('إعادة للفرع','Send back'),'','w')}${BG(t('اعتماد الإغلاق','Approve closure'),'violations','ok')}</div></div></div>`;
+
+S.admin=()=>head(t('الإدارة','Administration'),t('المستخدمون والأدوار والبيانات الأساسية','Users, roles and master data'),B(t('دعوة مستخدم','Invite user'),'plus'))+`
+<div class="card">${tab([t('المستخدمون','Users'),t('الأدوار والصلاحيات','Roles & permissions'),t('الفروع','Branches'),t('أنواع المخالفات','Violation types'),t('الشركات والمناطق','Companies & regions')])}
+<table><thead><tr><th>${t('المستخدم','User')}</th><th>${t('الدور','Role')}</th><th>${t('النطاق','Scope')}</th><th>2FA</th><th>${t('آخر دخول','Last login')}</th><th>${t('الحالة','Status')}</th><th></th></tr></thead><tbody>
+${[[0,t('مراقب','Monitor'),t('كل الشركات — الوسطى','All brands — Central'),1,'اليوم 09:12|Today 09:12',1],[1,t('مراجع','Reviewer'),t('إبراق، ماتش','Ibraq, Match'),1,'اليوم 08:40|Today 08:40',1],[2,t('مشرف فرع','Branch supervisor'),t('فرع ٢١٤ — العليا','Branch 214 — Olaya'),0,'أمس|Yesterday',1],[3,t('إدارة','Manager'),t('المنطقة الغربية','Western region'),1,'قبل ٣ أيام|3 days ago',1],[4,t('مدير النظام','Admin'),t('المجموعة بالكامل','Whole group'),1,'اليوم 07:55|Today 07:55',1]].map(r=>`<tr><td><div class="cell">${av(r[0])}<div><b>${t(PE[r[0]][0],PE[r[0]][1])}</b><small>user${r[0]+1}@company.com</small></div></div></td><td><span class="tag bl">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]?`<span style="color:var(--closed)">${ic('shield',16)}</span>`:`<span style="color:var(--wait)">${ic('warn',16)}</span>`}</td><td class="mu">${t(...r[4].split('|'))}</td><td><span class="pill closed"><i></i>${t('نشط','Active')}</span></td><td class="mu">${ic('dots',18)}</td></tr>`).join('')}</tbody></table></div>`;
+
+S.reports=()=>head(t('التقارير','Reports'),t('تحليلات للإدارة العليا','Insights for management'),`${B('CSV','dl','s')}${B('PDF','dl','s')}${B(t('جدولة تقرير','Schedule'),'clock')}`)+`<div style="margin-bottom:18px">${filt()}</div>
+<div class="grid c32" style="margin-bottom:18px"><div class="card"><div class="ch"><h3>${t('بطاقة أداء الفروع','Branch scorecard')}</h3><small>${t('الأقل التزامًا أولًا','Least compliant first')}</small></div><table><thead><tr><th>${t('الفرع','Branch')}</th><th>${t('مخالفات','Violations')}</th><th>${t('متأخرة','Overdue')}</th><th>${t('متوسط الإغلاق','Avg close')}</th><th>${t('درجة المخاطر','Risk')}</th></tr></thead><tbody>
+${[[0,V[0].b,9,1,'3.8',82],[1,V[1].b,7,0,'4.5',64],[3,V[3].b,5,2,'6.1',71],[2,V[2].b,4,0,'2.9',38],[0,V[4].b,2,0,'2.4',18]].map(r=>`<tr><td><div class="cell">${bt(r[0])}<b>${t(...r[1])}</b></div></td><td><span class="tag" style="background:rgba(185,28,28,${r[2]/12});color:${r[2]>6?'#fff':'#7f1d1d'}">${r[2]}</span></td><td>${r[3]||'—'}</td><td>${r[4]} ${t('يوم','d')}</td><td style="width:150px">${bar(r[5],r[5]>70?'r':r[5]>50?'w':'')}</td></tr>`).join('')}</tbody></table></div>
+<div class="card"><div class="ch"><h3>${t('حسب نوع المخالفة','By type')}</h3></div><div class="pad">${hb(t(TY[0][0],TY[0][1]),44,44)}${hb(t(TY[1][0],TY[1][1]),36,44)}${hb(t(TY[2][0],TY[2][1]),30,44)}${hb(t(TY[3][0],TY[3][1]),18,44)}</div></div></div>
+<div class="card"><div class="ch"><h3>${t('الاتجاه الشهري','Monthly trend')}</h3></div><div class="pad">${area([{d:[40,52,48,61,58,72,66,80,74,90,84,96],c:'#1f7a5a'}],1100,220)}</div></div>`;
+
+/* ---- platform screens ---- */
+const mx=x=>L==='ar'?770-150-x:x,mp=x=>L==='ar'?770-x:x;
+S.workflow=()=>{const N=[['obs',10,30,'eye',t('رُصدت','Observed'),t('مراقب','Monitor')],['rev',210,30,'eye',t('مراجعة','Review'),t('مراجع · ١ يوم','Reviewer · 1d')],['iss',410,30,'send',t('صادرة','Issued'),t('تلقائي','Auto')],['wait',610,30,'clock',t('بانتظار الإفادة','Awaiting'),t('مشرف · ٣ أيام','Supervisor · 3d')],['resp',610,170,'msg',t('تم الرد','Responded'),t('مشرف','Supervisor')],['appr',410,170,'ok',t('اعتماد','Approval'),t('إدارة · ٢ يوم','Manager · 2d')],['closed',210,170,'check',t('مغلقة','Closed'),t('نهائي','Final')],['rej',10,170,'x',t('مرفوضة','Rejected'),t('نهائي','Final')]];
+const E=[[160,62,210,62],[360,62,410,62],[560,62,610,62],[685,94,685,170],[610,202,560,202],[410,202,360,202],[250,94,95,170,'d'],[520,170,640,94,'a']];
+const ar=(a,b,c,d,k)=>{const col=k=='d'?'#b91c1c':k=='a'?'#ea580c':'#8fa39a';return `<line x1="${mp(a)}" y1="${b}" x2="${mp(c)}" y2="${d}" stroke="${col}" stroke-width="2" ${k?'stroke-dasharray="5 4"':''} marker-end="url(#m${k||''})"/>`};
+return head(t('مصمم مسار العمل','Workflow designer'),t('إبراق · كل أنواع المخالفات · الإصدار ٣ (منشور)','Ibraq · all violation types · v3 (published)'),`<select style="width:190px"><option>${t('مسار قياسي — إبراق','Standard — Ibraq')}</option></select>${B(t('محاكاة','Simulate'),'','s')}${B(t('نشر الإصدار ٤','Publish v4'),'check')}`)+`
+<div class="grid c32"><div class="card"><div class="ch"><h3>${t('المراحل والانتقالات','States & transitions')}</h3><div class="row">${B(t('+ مرحلة','+ State'),'','s sm')}${B(t('+ انتقال','+ Transition'),'','s sm')}</div></div><div class="pad"><div class="cv"><svg width="770" height="330"><defs>${[['','#8fa39a'],['d','#b91c1c'],['a','#ea580c']].map(m=>`<marker id="m${m[0]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${m[1]}"/></marker>`).join('')}</defs>${E.map(e=>ar(...e)).join('')}<text x="${mp(560)}" y="140" font-size="11" fill="#ea580c" text-anchor="middle">${t('إعادة للفرع','send back')}</text><text x="${mp(150)}" y="135" font-size="11" fill="#b91c1c" text-anchor="middle">${t('رفض','reject')}</text></svg>
+${N.map(n=>`<div class="nd ${n[0]=='iss'?'sel':''}" style="left:${mx(n[1])}px;top:${n[2]}px;direction:${L==='ar'?'rtl':'ltr'}"><span class="bt" style="--c:var(--${n[0]=='appr'?'resp':n[0]=='closed'?'closed':n[0]})">${ic(n[3],15)}</span><div><b>${n[4]}</b><small>${n[5]}</small></div></div>`).join('')}</div></div></div>
+<div class="card"><div class="ch"><h3>${t('خصائص المرحلة: صادرة','State: Issued')}</h3></div><div class="pad"><div style="margin-bottom:14px"><label>${t('الاسم (عربي / English)','Name (AR / EN)')}</label><div class="row" style="flex-wrap:nowrap"><input value="صادرة"><input value="Issued" style="direction:ltr"></div></div>
+<div style="margin-bottom:14px"><label>${t('من يمكنه النقل إلى المرحلة التالية','Who can transition')}</label><select><option>${t('النظام (تلقائي)','System (automatic)')}</option></select></div>
+<div style="margin-bottom:14px"><label>${t('المرحلة التالية','Next state')}</label><select><option>${t('بانتظار الإفادة','Awaiting response')}</option></select></div>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${t('إشعار مشرف الفرع','Notify branch supervisor')}</span><div class="sw on"></div></div><div class="row" style="justify-content:space-between;margin-bottom:12px"><span>${t('إلزام السبب','Require reason')}</span><div class="sw"></div></div><div class="row" style="justify-content:space-between"><span>${t('بدء مؤقت SLA','Start SLA timer')}</span><div class="sw on"></div></div>
+<div class="sep"></div><div class="note g">${ic('shield',16)}<span>${t('التغييرات تنطبق على المخالفات الجديدة فقط. المخالفات الجارية تكمل على الإصدار القديم.','Changes apply to new violations only. In-flight items finish on their old version.')}</span></div></div></div></div>`};
+
+S.sla=()=>head(t('قواعد SLA والتصعيد','SLA & escalation rules'),t('مواعيد كل مرحلة وما يحدث عند التأخر','Deadlines per stage and what happens when late'),B(t('قاعدة جديدة','New rule'),'plus'))+`
+<div class="grid c32"><div class="card"><div class="ch"><h3>${t('المواعيد حسب النوع','Deadlines by type')}</h3><small>${t('بالأيام — أيام العمل فقط','Business days only')}</small></div><table><thead><tr><th>${t('النوع','Type')}</th><th>${t('الخطورة','Severity')}</th><th>${t('مراجعة','Review')}</th><th>${t('إفادة الفرع','Response')}</th><th>${t('اعتماد','Approval')}</th><th></th></tr></thead><tbody>
+${[[0,'hi',t('عالية','High'),1,3,2],[1,'md',t('متوسطة','Medium'),1,5,3],[2,'lo',t('منخفضة','Low'),2,7,5],[3,'md',t('متوسطة','Medium'),2,5,3]].map(r=>`<tr><td><b>${t(TY[r[0]][0],TY[r[0]][1])}</b></td><td><span class="tag ${r[1]}">${r[2]}</span></td><td>${r[3]}</td><td><b>${r[4]}</b></td><td>${r[5]}</td><td class="mu">${ic('dots',18)}</td></tr>`).join('')}</tbody></table>
+<div class="pad"><div class="note g">${ic('globe',16)}<span>${t('تُحسب المواعيد بتوقيت الفرع وبعطلته الأسبوعية (السعودية ٣+، الإمارات وعُمان ٤+).','Clocks follow each branch’s time zone and weekend (KSA +3, UAE & Oman +4).')}</span></div></div></div>
+<div class="card"><div class="ch"><h3>${t('سلّم التصعيد','Escalation ladder')}</h3></div><div class="tl" style="padding-top:18px">${[['bell',t('عند الإصدار','At issue (T+0)'),t('إشعار مشرف الفرع','Notify branch supervisor'),0],['clock','50% SLA',t('تذكير للمشرف والمدير المباشر','Reminder to supervisor + line manager'),1],['warn','100% SLA',t('تصعيد لمدير المنطقة وتمييز "متأخرة"','Escalate to area manager, mark overdue'),1],['shield','150% SLA',t('تصعيد للإدارة العامة وإضافة نقاط للفرع','Escalate to GM, add branch penalty points'),1]].map(e=>`<div class="e"><i>${ic(e[0],15)}</i><div><b>${e[1]}</b><small>${e[2]}</small></div></div>`).join('')}</div></div></div>`;
+
+S.penalties=()=>head(t('قواعد الغرامات والنقاط','Penalty & points rules'),t('ما يترتب على المخالفة والتكرار','Consequences of a violation and of repeats'),B(t('قاعدة جديدة','New rule'),'plus'))+`
+<div class="grid c2" style="margin-bottom:18px"><div class="card"><div class="ch"><h3>${t('النقاط حسب النوع','Points by type')}</h3></div><table><tbody>${TY.map((x,i)=>`<tr><td><b>${t(x[0],x[1])}</b></td><td><span class="tag ${x[2]}">${[10,5,3,5][i]} ${t('نقاط','pts')}</span></td><td class="mu">${t('تنتهي بعد ٩٠ يومًا','expires in 90 days')}</td></tr>`).join('')}</tbody></table></div>
+<div class="card"><div class="ch"><h3>${t('سلّم العقوبات','Sanction ladder')}</h3></div><div class="pad">${[[t('٠ إلى ٩ نقاط','0–9 pts'),t('تنبيه شفهي','Verbal notice'),'lo'],[t('١٠ إلى ١٩ نقطة','10–19 pts'),t('إنذار كتابي','Written warning'),'md'],[t('٢٠ إلى ٢٩ نقطة','20–29 pts'),t('خصم + إشعار الموارد البشرية','Deduction + notify HR'),'hi'],[t('٣٠+ نقطة','30+ pts'),t('إحالة للإدارة العليا','Escalate to senior management'),'hi']].map(r=>`<div class="row" style="justify-content:space-between;padding:11px 0;border-bottom:1px solid #eef1ef"><span class="mu">${r[0]}</span><span class="tag ${r[2]}">${r[1]}</span></div>`).join('')}</div></div></div>
+<div class="card"><div class="ch"><h3>${t('قواعد مخصصة','Custom rules')}</h3></div>${[[t('تكرار المخالفة العالية','Repeat high-severity'),t('نوع = عالية','severity = High'),t('التكرار ≥ ٣ خلال ٩٠ يومًا','repeats ≥ 3 in 90 days'),t('إنذار كتابي + إشعار مدير المنطقة','Written warning + notify area manager'),1],[t('تأخر الإفادة','Late response'),t('تجاوز SLA','SLA exceeded'),t('أكثر من ٣ أيام','> 3 days'),t('إضافة ٢ نقطة للفرع','+2 branch points'),1],[t('نفس الموظف','Same employee'),t('مخالفتان','2 violations'),t('خلال ٣٠ يومًا','within 30 days'),t('إحالة للموارد البشرية','Refer to HR'),0]].map(r=>`<div class="row" style="padding:16px 20px;border-top:1px solid var(--bd);gap:14px"><div class="sw ${r[4]?'on':''}"></div><div style="width:190px"><b>${r[0]}</b></div><div class="row" style="flex:1;gap:8px"><span class="tag">${t('إذا','IF')}</span><span class="tag bl">${r[1]}</span><span class="tag bl">${r[2]}</span><span class="tag lo">${t('إذن','THEN')}</span><span class="tag hi">${r[3]}</span></div></div>`).join('')}</div>`;
+
+S.org=()=>head(t('الهيكل التنظيمي','Organisation structure'),t('المجموعة ← الشركة ← الدولة ← المنطقة ← الفرع','Group → Company → Country → Region → Branch'),`${B(t('استيراد فروع','Import branches'),'up','s')}${B(t('إضافة عقدة','Add node'),'plus')}`)+`
+<div class="grid c32"><div class="card pad"><ul class="tr"><li><div class="tn"><span class="bt" style="--c:#0e2a21">${ic('org',16)}</span><b>${t('المجموعة','Group')}</b><span class="cnt">4 ${t('شركات','brands')} · 412 ${t('فرعًا','branches')}</span></div><ul>
+${CO.map((c,i)=>`<li><div class="tn ${i==0?'on':''}">${bt(i)}<b>${t(c[0],c[1])}</b><span class="cnt">${[142,118,96,56][i]} ${t('فرعًا','branches')}</span></div>${i==0?`<ul><li><div class="tn"><span class="bt" style="--c:#66756e">${ic('globe',15)}</span>${t('السعودية','Saudi Arabia')}<span class="cnt">118</span></div><ul>${['الوسطى|Central|52','الغربية|Western|34','الشرقية|Eastern|32'].map(r=>{const a=r.split('|');return `<li><div class="tn"><span class="bt" style="--c:#66756e">${ic('pin',14)}</span>${t(a[0],a[1])}<span class="cnt">${a[2]}</span></div></li>`}).join('')}</ul></li><li><div class="tn"><span class="bt" style="--c:#66756e">${ic('globe',15)}</span>${t('الإمارات','UAE')}<span class="cnt">14</span></div></li><li><div class="tn"><span class="bt" style="--c:#66756e">${ic('globe',15)}</span>${t('الكويت','Kuwait')}<span class="cnt">10</span></div></li></ul>`:''}</li>`).join('')}</ul></li></ul></div>
+<div class="card"><div class="ch"><h3>${t('إبراق — السعودية','Ibraq — Saudi Arabia')}</h3></div><dl class="dd">${[[t('العملة','Currency'),'SAR'],[t('المنطقة الزمنية','Time zone'),'UTC+3 (Asia/Riyadh)'],[t('العطلة الأسبوعية','Weekend'),t('الجمعة – السبت','Fri – Sat')],[t('المدير العام','General manager'),t('ريم القحطاني','Reem Al-Qahtani')],[t('عدد الفروع','Branches'),'118'],[t('المراجعون','Reviewers'),'4']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></div>`;
+
+S.audit=()=>head(t('مستكشف التدقيق','Audit explorer'),t('سجل غير قابل للتعديل لكل إجراء في النظام','Append-only record of every action in the system'),`<span class="pill closed"><i></i>${t('سلسلة التجزئة سليمة','Hash chain verified')}</span>${B(t('تصدير للجهات الرقابية','Export for auditors'),'dl','s')}`)+`
+<div class="card"><div class="pad" style="padding-bottom:16px">${`<div class="chips"><span class="chip on">${ic('filt',14)} ${t('كل الإجراءات','All actions')}</span><span class="chip">${t('المستخدم','Actor')} ▾</span><span class="chip">${t('الكيان','Entity')} ▾</span><span class="chip">${t('اليوم','Today')} ▾</span><span class="chip">IP ▾</span></div>`}</div>
+<table><thead><tr><th>${t('الوقت','Time')}</th><th>${t('المنفّذ','Actor')}</th><th>${t('الإجراء','Action')}</th><th>${t('الكيان','Entity')}</th><th>IP</th><th>${t('تجزئة','Hash')}</th></tr></thead><tbody>
+${[['09:30:12',1,t('أصدر','issued'),'V-1041','10.4.2.18','9f3a…c1',1],['09:10:44',1,t('بدأ المراجعة','started review'),'V-1041','10.4.2.18','71be…0a'],['08:55:03',4,t('عدّل قاعدة SLA','edited SLA rule'),t('SLA · الإغلاق المبكر','SLA · Early closing'),'10.4.0.5','c20d…77'],['08:41:27',3,t('سجّل دخول','signed in'),t('جلسة','session'),'82.167.14.9','4be8…d2'],['08:12:09',0,t('رفع دليل','uploaded evidence'),'V-1039 / VID_0007','10.4.9.31','a7f1…38']].map((r,i)=>`<tr ${i==0?'style="background:#f9fbfa"':''}><td class="mono mu">${r[0]}</td><td><div class="cell">${av(r[1])}<b>${t(PE[r[1]][0],PE[r[1]][1])}</b></div></td><td>${r[2]}</td><td><span class="mono">${r[3]}</span></td><td class="mono mu">${r[4]}</td><td class="mono mu">${r[5]}</td></tr>${i==0?`<tr><td colspan="6" style="background:#f9fbfa;padding-top:0"><div class="diff"><span class="mu">// status_log #88213 · prev 4be8…d2</span><br><span class="r">- status: "under_review"</span><br><span class="a">+ status: "awaiting_response"</span><br><span class="a">+ sla_due_at: "2026-12-23T12:00:00+03:00"</span></div></td></tr>`:''}`).join('')}</tbody></table>
+<div class="foot"><span>${t('٢٬٤١٨ حدثًا اليوم','2,418 events today')}</span><span>${ic('lock',13)} ${t('الاحتفاظ ٧ سنوات','Retained 7 years')}</span></div></div>`;
+
+S.cctv=()=>head(t('صندوق أحداث الكاميرات','CCTV event inbox'),t('أحداث رصدها النظام آليًا تحتاج مراجعة بشرية','Events detected automatically — a human confirms before they become observations'),`<div class="seg"><span class="on">${t('جديدة','New')} 9</span><span>${t('محوّلة','Converted')}</span><span>${t('مستبعدة','Dismissed')}</span></div>`)+`
+<div class="grid c5" style="margin-bottom:18px">${[[t('أحداث اليوم','Events today'),'64'],[t('دقة الاكتشاف','Precision'),'87%'],[t('محوّلة لمخالفات','Converted'),'21'],[t('كاميرات متصلة','Cameras online'),'1,284'],[t('متوسط زمن المراجعة','Avg. review time'),t('٦ د','6 min')]].map(r=>`<div class="card pad"><small class="mu">${r[0]}</small><b style="display:block;font-size:26px;letter-spacing:-.5px">${r[1]}</b></div>`).join('')}</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${[[0,'CAM-02',t('إغلاق مبكر','Early closing'),94,'21:55'],[2,'CAM-04',t('بدون زي رسمي','No uniform'),88,'21:42'],[1,'CAM-07',t('استخدام جوال','Phone use'),81,'20:18'],[3,'CAM-11',t('نظافة','Cleanliness'),72,'19:03'],[0,'CAM-05',t('بدون زي رسمي','No uniform'),69,'18:47'],[1,'CAM-01',t('استخدام جوال','Phone use'),64,'17:30']].map(r=>`<div class="card" style="overflow:hidden">${ph(`${r[1]} · ${r[4]}`,`${r[2]} ${r[3]}%`,1,'',"border-radius:0;height:170px")}<div style="padding:14px 16px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="cell">${bt(r[0])}<div><b>${t(V[r[0]].b[0],V[r[0]].b[1])}</b><small>${t(CO[r[0]][0],CO[r[0]][1])}</small></div></div><span class="tag ${r[3]>80?'lo':'md'}">${r[3]}%</span></div><div class="row">${BG(t('تحويل إلى رصد','Convert'),'submit','plus','sm')}${B(t('استبعاد','Dismiss'),'','s sm')}</div></div></div>`).join('')}</div>`;
+
+const NAV=[[t('العمليات','Operations'),[['dashboard','home','لوحة المتابعة','Dashboard'],['violations','list','المخالفات','Violations',128],['submit','plus','رصد جديد','New observation'],['review','eye','المراجعة','Review',14],['response','msg','إفادة الفرع','Branch response'],['approval','ok','اعتماد الإغلاق','Approval',3],['cctv','cam','أحداث الكاميرات','CCTV inbox',9]]],[t('المنصة','Platform'),[['workflow','flow','مصمم مسار العمل','Workflow designer'],['sla','clock','SLA والتصعيد','SLA & escalation'],['penalties','scale','الغرامات والنقاط','Penalties & points'],['org','org','الهيكل التنظيمي','Org structure'],['admin','users','المستخدمون والأدوار','Users & roles'],['audit','hist','مستكشف التدقيق','Audit explorer']]],[t('التحليلات','Insights'),[['reports','chart','التقارير','Reports']]]];
+const TTL={};NAV.forEach(g=>g[1].forEach(n=>TTL[n[0]]=t(n[2],n[3])));TTL.violation=t('تفاصيل المخالفة','Violation details');
+function go(p){location.hash='/'+p}
+function render(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  const p=(location.hash.replace('#/','')||'dashboard').split('/')[0],cur=S[p]?p:'dashboard',R=document.getElementById('root');
+  if(cur==='login'){R.innerHTML=S.login();return}
+  R.innerHTML=`<div class="shell"><aside class="side" id="sd"><div class="logo"><i>${ic('shield',20)}</i><div><b>${t('الضبط الإداري','Admin Control')}</b><small>${t('مخالفات الفروع','Branch Violations')}</small></div></div>
+${NAV.map(g=>`<div class="sg">${g[0]}</div>${g[1].map(n=>`<a href="#/${n[0]}" class="${n[0]===cur||(cur==='violation'&&n[0]==='violations')?'on':''}">${ic(n[1],18)}<span>${t(n[2],n[3])}</span>${n[4]?`<span class="bd ${n[0]==='violations'?'n':''}">${n[4]}</span>`:''}</a>`).join('')}`).join('')}
+<div class="me"><span class="av" style="width:36px;height:36px">NO</span><div><b>${t('نورة العتيبي','Noura Al-Otaibi')}</b><small>${t('مراجع · إبراق، ماتش','Reviewer · Ibraq, Match')}</small></div></div></aside>
+<div class="main"><div class="top"><button class="ib menu" onclick="sd.classList.toggle('open')">${ic('menu',18)}</button><div class="crumb">${t('المجموعة','Group')}<span class="flip">${ic('chev',14)}</span><b>${TTL[cur]}</b></div>
+<div class="srch"><input placeholder="${t('ابحث عن مخالفة أو فرع…','Search violations or branches…')}">${ic('search',16)}<kbd>⌘K</kbd></div><button class="ib">${ic('bell',18)}<i class="dot"></i></button><button class="lang" id="lb">${ic('globe',16)} ${L==='ar'?'EN':'عربي'}</button><a class="ib" href="#/login" title="Login">${ic('lock',17)}</a></div>
+<div class="page">${S[cur]()}</div></div></div>`;
+  document.getElementById('lb').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.lang=L}catch(e){};render()};scrollTo(0,0)}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
