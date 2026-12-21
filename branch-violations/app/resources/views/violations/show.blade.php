@@ -13,8 +13,8 @@
   $tr = Workflow::transitions();
   $ico = ['issue' => 'check', 'close' => 'ok'];
 @endphp
-<div class="row mu" style="margin-bottom:12px"><a href="{{ route('violations.index') }}">{{ t('المخالفات', 'Violations') }}</a><span class="flip">{{ icon('chev', 14) }}</span><b style="color:var(--ink)" class="mono">{{ $v->ref }}</b></div>
-<div class="ph"><div><h1>{{ $v->type->name }} · {{ $v->ref }}</h1><p>{{ $v->company->name }} — {{ $v->branch->label }}</p></div>@include('partials.pill', ['s' => $v->status])</div>
+<div class="row mu" style="margin-bottom:12px"><a href="{{ route('violations.index') }}">{{ icon('chev', 14) }}</a><a href="{{ route('violations.index') }}">{{ t('كل المخالفات', 'All violations') }}</a></div>
+<div class="ph"><div><h1>{{ $v->type->name }}</h1><p>{{ $v->branch->label }} · {{ $v->company->name }} · <span class="mono">{{ $v->ref }}</span> · {{ $local($v->observed_at) }}</p></div>@include('partials.pill', ['s' => $v->status])</div>
 
 @if($cur >= 0 && $steps)
 <div class="card" style="margin-bottom:18px"><div class="stp">@foreach($steps as $i => $s)@if($i)<div class="ln {{ $i < $cur ? 'dn' : '' }}"></div>@endif
@@ -23,16 +23,16 @@
 
 <div class="grid c32">
 <div>
-  <div class="card" style="margin-bottom:18px"><div class="ch"><h3>{{ t('التفاصيل', 'Details') }}</h3></div><div class="pad">
-    <p style="margin:0 0 6px"><b>{{ t('الوصف', 'Description') }}</b></p><p class="mu" style="margin:0 0 18px;white-space:pre-line">{{ $v->description ?: '—' }}</p>
-    <p style="margin:0 0 10px"><b>{{ t('الأدلة', 'Evidence') }}</b> <span class="mu">({{ $v->evidence->count() }})</span></p>
-    @if($v->evidence->isEmpty())<div class="mu">—</div>@endif
-    <div class="evg">@foreach($v->evidence as $e)
-      @if($e->isImage())<a href="{{ route('evidence.show', $e) }}" target="_blank"><img class="ev-img" src="{{ route('evidence.show', $e) }}" alt="{{ $e->original_name }}" loading="lazy"><small class="mu">{{ $e->kind === 'proof' ? t('إثبات الفرع', 'Branch proof') : '' }} {{ $e->original_name }}</small></a>
-      @elseif(str_starts_with($e->mime, 'video/'))<div><video class="ev-img" controls preload="metadata" src="{{ route('evidence.show', $e) }}"></video><small class="mu">{{ $e->original_name }}</small></div>
-      @else<a class="f" href="{{ route('evidence.show', $e) }}" target="_blank">{{ icon('file', 22) }}<span>{{ $e->original_name }}<br><small class="mu">{{ number_format($e->size / 1024) }} KB</small></span></a>@endif
-    @endforeach</div>
-  </div></div>
+  @php
+    $media = $v->evidence->filter(fn ($e) => $e->isImage() || str_starts_with($e->mime, 'video/'))->values();
+    $items = $media->map(fn ($e, $i) => ['url' => route('evidence.show', $e), 'video' => str_starts_with($e->mime, 'video/'), 'cam' => $e->kind === 'proof' ? t('إثبات الفرع', 'Branch proof') : t('رصد', 'Observation'), 'name' => $e->original_name]);
+    $files = $v->evidence->reject(fn ($e) => $e->isImage() || str_starts_with($e->mime, 'video/'));
+  @endphp
+  <div class="card pad" style="margin-bottom:18px">
+    @include('partials.viewer', ['items' => $items])
+    @if($v->description)<p class="mu" style="margin:16px 0 0;white-space:pre-line">{{ $v->description }}</p>@endif
+    @foreach($files as $e)<a class="evg f" style="margin-top:12px;display:flex" href="{{ route('evidence.show', $e) }}" target="_blank">{{ icon('file', 22) }}<span>{{ $e->original_name }}<br><small class="mu">{{ number_format($e->size / 1024) }} KB</small></span></a>@endforeach
+  </div>
 
   @foreach($v->responses as $r)
   <div class="card" style="margin-bottom:18px"><div class="ch"><h3>{{ t('إفادة الفرع', 'Branch response') }}</h3><small>{{ $local($r->created_at) }}</small></div><div class="pad"><div class="cell" style="margin-bottom:8px"><span class="av">{{ $r->user->initials() }}</span><b>{{ $r->user->name }}</b></div><p style="margin:0;white-space:pre-line">{{ $r->action_taken }}</p></div></div>

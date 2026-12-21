@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AdminCameraController;
 use App\Http\Controllers\AdminIntakeController;
+use App\Http\Controllers\LiveController;
 use App\Http\Controllers\AdminOrgController;
 use App\Http\Controllers\AdminPenaltyController;
 use App\Http\Controllers\AdminUserController;
@@ -70,7 +72,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/media/{media}', [TriageController::class, 'media'])->name('media');
     });
 
+    Route::get('/live', [LiveController::class, 'index'])->middleware('role:monitor,reviewer,manager,admin')->name('live');
+
     Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/cameras', [AdminCameraController::class, 'index'])->name('admin.cameras.index');
+        Route::post('/cameras', [AdminCameraController::class, 'store'])->name('admin.cameras.store');
+        Route::put('/cameras/{camera}', [AdminCameraController::class, 'update'])->name('admin.cameras.update');
         Route::get('/intake', [AdminIntakeController::class, 'index'])->name('admin.intake.index');
         Route::post('/intake', [AdminIntakeController::class, 'store'])->name('admin.intake.store');
         Route::post('/intake/{key}/toggle', [AdminIntakeController::class, 'toggle'])->name('admin.intake.toggle');

@@ -60,6 +60,11 @@ Arabic/English with RTL, org-scoped access, append-only status log, private evid
 - `/admin/users` has an **Allowed cameras** column: comma-separated camera names; empty = all cameras. A restricted user only sees CCTV detections from those cameras (triage, boards, map counts, timelines, analytics, search, evidence files); others return 404. Violations already escalated stay visible per normal org scope.
 - Shortcuts: dark mode overrides the main surfaces only, so a few rarely used widgets may keep light colours; camera names must match exactly (case-insensitive per the database collation) and a restricted user never sees detections that have no camera name.
 
+## Live feed
+- `/live` is a camera wall (1/4/9/16 per page, branch filter, click a tile for full screen; the layout is remembered per browser). Admins register cameras at `/admin/cameras` (branch, name, type, stream URL). Types: **HLS** (`.m3u8`, played with hls.js, native on Safari), **MP4/WebM**, and **snapshot/MJPEG** (re-fetched every 5 s). Roles: monitor, reviewer, manager, admin; org scope and each user's *Allowed cameras* list apply.
+- Browsers cannot play RTSP: put a converter in front of the cameras (for example MediaMTX or go2rtc) and paste its HLS URL. The demo seed points two cameras at a public HLS test stream; the others show *Offline*.
+- Shortcuts: the stream URL is sent to every user allowed to see that camera, so never put credentials in it (use a gateway with its own auth/token); no recording, PTZ, audio, saved named walls or health checks; an `http://` stream is blocked by browsers on an `https://` site; hls.js loads from jsDelivr.
+
 ## Not built yet (see docs/ARCHITECTURE.md §14)
 Workflow designer, org/user admin screens, audit explorer with hash chain,
 CCTV inbox, notifications, reports/exports, SSO/2FA.

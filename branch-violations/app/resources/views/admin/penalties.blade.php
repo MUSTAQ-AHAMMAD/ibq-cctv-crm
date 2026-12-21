@@ -4,30 +4,8 @@
 @php $sev = ['' => t('أي خطورة', 'Any severity'), 'high' => t('عالية', 'High'), 'medium' => t('متوسطة', 'Medium'), 'low' => t('منخفضة', 'Low')]; @endphp
 <div class="ph"><div><h1>{{ t('قواعد الغرامات والنقاط', 'Penalty & points rules') }}</h1><p>{{ t('ما يترتب على المخالفة والتكرار', 'Consequences of a violation and of repeats') }}</p></div></div>
 @if($errors->any())<div class="note" style="margin-bottom:18px">{{ icon('warn', 16) }}<span>{{ $errors->first() }}</span></div>@endif
-<div class="grid c2" style="margin-bottom:18px">
-  <form method="post" action="{{ route('admin.penalties.types') }}" class="card">@csrf @method('PUT')
-    <div class="ch"><h3>{{ t('النقاط حسب النوع', 'Points by type') }}</h3></div>
-    <table><thead><tr><th>{{ t('النوع', 'Type') }}</th><th>{{ t('النقاط', 'Points') }}</th><th>{{ t('صلاحية (أيام)', 'Valid (days)') }}</th></tr></thead><tbody>
-    @foreach($types as $tp)<tr><td><b>{{ $tp->name }}</b></td><td><input type="number" name="types[{{ $tp->id }}][points]" value="{{ $tp->points }}" min="0" max="100" style="width:80px"></td><td><input type="number" name="types[{{ $tp->id }}][points_valid_days]" value="{{ $tp->points_valid_days }}" min="1" max="730" style="width:90px"></td></tr>@endforeach
-    </tbody></table><div class="pad"><button class="btn">{{ t('حفظ', 'Save') }}</button></div>
-  </form>
-
-  <div>
-  <form method="post" action="{{ route('admin.penalties.levels') }}" class="card" style="margin-bottom:18px">@csrf @method('PUT')
-    <div class="ch"><h3>{{ t('سلّم العقوبات', 'Sanction ladder') }}</h3><small>{{ t('عند بلوغ النقاط النشطة الحد الأدنى', 'When active points reach the minimum') }}</small></div>
-    <div class="pad">@foreach($levels as $l)
-      <div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><div style="width:80px"><input type="number" name="levels[{{ $l->id }}][min_points]" value="{{ $l->min_points }}" min="1"></div><span class="mu">+</span>
-        <input name="levels[{{ $l->id }}][label_ar]" value="{{ $l->label_ar }}"><input name="levels[{{ $l->id }}][label_en]" value="{{ $l->label_en }}" style="direction:ltr">
-        <label style="margin:0;white-space:nowrap;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" name="levels[{{ $l->id }}][refer_hr]" value="1" @checked($l->refer_hr) style="width:14px;height:14px">HR</label>
-        <button class="linkbtn" style="color:#b91c1c" form="dl{{ $l->id }}">{{ icon('x', 16) }}</button></div>
-    @endforeach<button class="btn">{{ t('حفظ السلّم', 'Save ladder') }}</button></div>
-  </form>
-  @foreach($levels as $l)<form id="dl{{ $l->id }}" method="post" action="{{ route('admin.penalties.levels.destroy', $l) }}">@csrf @method('DELETE')</form>@endforeach
-  <form method="post" action="{{ route('admin.penalties.levels.store') }}" class="card pad">@csrf<div class="row" style="flex-wrap:nowrap"><div style="width:90px"><input type="number" name="min_points" min="1" placeholder="pts" required></div><input name="label_ar" placeholder="{{ t('الاسم (عربي)', 'Label (AR)') }}" required><input name="label_en" placeholder="{{ t('الاسم (EN)', 'Label (EN)') }}" required><label style="margin:0;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" name="refer_hr" value="1" style="width:14px;height:14px">HR</label><button class="btn s">{{ icon('plus', 16) }}</button></div></form>
-  </div>
-</div>
-
-<div class="card" style="margin-bottom:18px"><div class="ch"><h3>{{ t('قواعد مخصصة', 'Custom rules') }}</h3></div>
+<details class="card fold" open><summary><span class="vb"><b>{{ t('قواعد مخصصة', 'Custom rules') }}</b></span></summary>
+<div class="card" style="margin-bottom:18px">
 @forelse($rules as $r)
 <div class="row" style="padding:14px 20px;border-top:1px solid var(--bd);gap:14px">
   <form method="post" action="{{ route('admin.penalties.rules.toggle', $r) }}">@csrf<button class="linkbtn" title="{{ t('تفعيل/إيقاف', 'Toggle') }}"><div class="sw {{ $r->active ? 'on' : '' }}"></div></button></form>
@@ -51,11 +29,34 @@
   </div>
   <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-bottom:12px"><input type="checkbox" name="notify_manager" value="1" style="width:14px;height:14px"> {{ t('إشعار المدير', 'Notify manager') }}</label><button class="btn s">{{ icon('plus', 16) }} {{ t('إضافة', 'Add') }}</button></form>
 </div>
-
-<form method="post" action="{{ route('admin.penalties.adjust') }}" class="card pad">@csrf<h3 style="margin:0 0 6px">{{ t('تعديل يدوي للنقاط', 'Manual points adjustment') }}</h3><p class="mu" style="margin:0 0 14px">{{ t('يُسجَّل كإدخال جديد في السجل مع اسمك.', 'Recorded as a new ledger entry under your name.') }}</p>
+</details>
+<details class="card fold"><summary><span class="vb"><b>{{ t('النقاط حسب النوع', 'Points by type') }}</b></span></summary>
+  <form method="post" action="{{ route('admin.penalties.types') }}" class="card">@csrf @method('PUT')
+    
+    <table><thead><tr><th>{{ t('النوع', 'Type') }}</th><th>{{ t('النقاط', 'Points') }}</th><th>{{ t('صلاحية (أيام)', 'Valid (days)') }}</th></tr></thead><tbody>
+    @foreach($types as $tp)<tr><td><b>{{ $tp->name }}</b></td><td><input type="number" name="types[{{ $tp->id }}][points]" value="{{ $tp->points }}" min="0" max="100" style="width:80px"></td><td><input type="number" name="types[{{ $tp->id }}][points_valid_days]" value="{{ $tp->points_valid_days }}" min="1" max="730" style="width:90px"></td></tr>@endforeach
+    </tbody></table><div class="pad"><button class="btn">{{ t('حفظ', 'Save') }}</button></div>
+  </form>
+</details>
+<details class="card fold"><summary><span class="vb"><b>{{ t('سلّم العقوبات', 'Sanction ladder') }}</b></span></summary>
+  <form method="post" action="{{ route('admin.penalties.levels') }}" class="card" style="margin-bottom:18px">@csrf @method('PUT')
+    <p class="hint">{{ t('عند بلوغ النقاط النشطة الحد الأدنى', 'When active points reach the minimum') }}</p>
+    <div class="pad">@foreach($levels as $l)
+      <div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><div style="width:80px"><input type="number" name="levels[{{ $l->id }}][min_points]" value="{{ $l->min_points }}" min="1"></div><span class="mu">+</span>
+        <input name="levels[{{ $l->id }}][label_ar]" value="{{ $l->label_ar }}"><input name="levels[{{ $l->id }}][label_en]" value="{{ $l->label_en }}" style="direction:ltr">
+        <label style="margin:0;white-space:nowrap;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" name="levels[{{ $l->id }}][refer_hr]" value="1" @checked($l->refer_hr) style="width:14px;height:14px">HR</label>
+        <button class="linkbtn" style="color:#b91c1c" form="dl{{ $l->id }}">{{ icon('x', 16) }}</button></div>
+    @endforeach<button class="btn">{{ t('حفظ السلّم', 'Save ladder') }}</button></div>
+  </form>
+  @foreach($levels as $l)<form id="dl{{ $l->id }}" method="post" action="{{ route('admin.penalties.levels.destroy', $l) }}">@csrf @method('DELETE')</form>@endforeach
+  <form method="post" action="{{ route('admin.penalties.levels.store') }}" class="card pad">@csrf<div class="row" style="flex-wrap:nowrap"><div style="width:90px"><input type="number" name="min_points" min="1" placeholder="pts" required></div><input name="label_ar" placeholder="{{ t('الاسم (عربي)', 'Label (AR)') }}" required><input name="label_en" placeholder="{{ t('الاسم (EN)', 'Label (EN)') }}" required><label style="margin:0;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" name="refer_hr" value="1" style="width:14px;height:14px">HR</label><button class="btn s">{{ icon('plus', 16) }}</button></div></form>
+</details>
+<details class="card fold"><summary><span class="vb"><b>{{ t('تعديل يدوي للنقاط', 'Manual points adjustment') }}</b></span></summary>
+<form method="post" action="{{ route('admin.penalties.adjust') }}" class="card pad">@csrf<p class="mu" style="margin:0 0 14px">{{ t('يُسجَّل كإدخال جديد في السجل مع اسمك.', 'Recorded as a new ledger entry under your name.') }}</p>
   <div class="fg" style="margin-bottom:12px"><div><label>{{ t('الفرع', 'Branch') }}</label><select name="branch_id" required>@foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->label }}</option>@endforeach</select></div>
     <div><label>{{ t('النقاط (سالب للخصم)', 'Points (negative to remove)') }}</label><input type="number" name="points" min="-100" max="100" required></div><div style="grid-column:span 2"><label>{{ t('السبب', 'Reason') }} *</label><input name="reason" maxlength="200" required></div></div>
   <button class="btn">{{ t('تسجيل التعديل', 'Record adjustment') }}</button>
   @if($manual->count())<div class="sep"></div>@foreach($manual as $m)<div class="row" style="justify-content:space-between;padding:6px 0"><span>{{ $m->branch->label }} — {{ $m->reason }}</span><b style="color:{{ $m->points < 0 ? '#15803d' : '#b91c1c' }}">{{ $m->points > 0 ? '+' : '' }}{{ $m->points }}</b></div>@endforeach @endif
 </form>
+</details>
 @endsection

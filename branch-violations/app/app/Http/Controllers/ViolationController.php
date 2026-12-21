@@ -28,7 +28,7 @@ class ViolationController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('queue') ? Workflow::queue($request->query('queue')) : $request->query('status');
-        $q = Violation::with(['branch', 'company', 'type'])
+        $q = Violation::with(['branch', 'company', 'type', 'evidence'])
             ->when($status && Workflow::statuses()->has($status), fn ($q) => $q->where('status', $status))
             ->when($request->query('overdue'), fn ($q) => $q->whereIn('status', Workflow::open())->where('sla_due_at', '<', now()))
             ->when($request->integer('company'), fn ($q, $c) => $q->where('company_id', $c))

@@ -2,30 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
+use App\Models\Detection;
 use App\Models\Violation;
-use App\Models\ViolationType;
+use App\Support\Workflow;
 
 class DashboardController extends Controller
 {
+    /** The home screen: a few big doors into the product, not a wall of figures (those live under Analyze). */
     public function __invoke()
     {
-        $byStatus = Violation::query()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
-        $overdue = Violation::whereIn('status', \App\Support\Workflow::open())->where('sla_due_at', '<', now())->count();
-
-        $days = collect(range(29, 0))->map(fn ($d) => now()->subDays($d)->startOfDay());
-        $perDay = Violation::where('created_at', '>=', $days->first())->get(['created_at'])
-            ->countBy(fn ($v) => $v->created_at->format('Y-m-d'));
-        $trend = $days->map(fn ($d) => (int) ($perDay[$d->format('Y-m-d')] ?? 0))->all();
+        $u = auth()->user();
 
         return view('dashboard', [
-            'total' => $byStatus->sum(),
-            'byStatus' => $byStatus,
-            'overdue' => $overdue,
-            'trend' => $trend,
-            'byCompany' => Company::all()->map(fn ($c) => [$c, Violation::where('company_id', $c->id)->count()])->filter(fn ($r) => $r[1] > 0),
-            'byType' => ViolationType::all()->map(fn ($t) => [$t, Violation::where('violation_type_id', $t->id)->count()]),
-            'recent' => Violation::with(['branch', 'company', 'type'])->latest('id')->limit(6)->get(),
+            'triage' => $u->hasRole('monitor', 'reviewer', 'manager', 'admin') ? Detection::where('status', 'triage')->count() : null,
+            'open' => Violation::whereIn('status', Workflow::open())->count(),
+            'overdue' => Violation::whereIn('status', Workflow::open())->where('sla_due_at', '<', now())->count(),
         ]);
     }
 }

@@ -10,26 +10,17 @@
 <div class="card pad">
   @php
     $items = $d->media->values()->map(fn ($m, $i) => ['url' => route('triage.media', $m), 'video' => $m->isVideo(), 'cam' => $m->camera ?: ($d->camera ?: t('كاميرا', 'Camera').' '.($i + 1)), 'name' => $m->original_name]);
-    $cams = $items->pluck('cam')->unique()->values();
   @endphp
-  @if($items->isEmpty())<div class="mu">{{ t('لا توجد مرفقات', 'No attachments') }}</div>
-  @else
-  <div id="stage"></div>
-  <div class="row mu" style="margin-top:8px;justify-content:space-between"><span id="cap"></span><span>{{ t('← → للتنقل بين الرصدات', '← → switch detection') }}</span></div>
-  @if($cams->count() > 1)<div class="row" id="angles" style="margin-top:10px;flex-wrap:wrap">@foreach($cams as $c)<button type="button" class="btn s" data-cam="{{ $c }}">{{ $c }}</button>@endforeach</div>@endif
-  <div class="mg" id="thumbs">@foreach($items as $i => $m)<button type="button" class="th" data-i="{{ $i }}" data-cam="{{ $m['cam'] }}" title="{{ $m['cam'] }} · {{ $m['name'] }}">@if($m['video'])<span class="vp">{{ icon('play', 22) }}</span>@else<img src="{{ $m['url'] }}" alt="" loading="lazy">@endif<small>{{ $m['cam'] }}</small></button>@endforeach</div>
-  <script>
-  (()=>{const it=@json($items),st=document.getElementById('stage'),cap=document.getElementById('cap'),th=[...document.querySelectorAll('#thumbs .th')];
-  function show(i){const m=it[i];st.innerHTML='';const e=document.createElement(m.video?'video':'img');e.className='mv';e.src=m.url;if(m.video){e.controls=true;e.preload='metadata'}st.appendChild(e);cap.textContent=m.cam+' · '+m.name;th.forEach((b,j)=>b.classList.toggle('on',j===i))}
-  th.forEach(b=>b.onclick=()=>show(+b.dataset.i));
-  document.querySelectorAll('#angles [data-cam]').forEach(b=>b.onclick=()=>show(it.findIndex(m=>m.cam===b.dataset.cam)));
-  show(Math.max(0,it.findIndex(m=>m.video)));
-  @if($prev || $next)document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;const rtl=document.dir==='rtl'||document.documentElement.dir==='rtl';const back=e.key===(rtl?'ArrowRight':'ArrowLeft'),fwd=e.key===(rtl?'ArrowLeft':'ArrowRight');
+  @include('partials.viewer', ['items' => $items])
+  <div class="mu" style="margin-top:6px">{{ t('← → للتنقل بين الرصدات', '← → switch detection') }}</div>
+  @if($prev || $next)<script>
+  document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
+    const rtl=document.documentElement.dir==='rtl',back=e.key===(rtl?'ArrowRight':'ArrowLeft'),fwd=e.key===(rtl?'ArrowLeft':'ArrowRight');
     @if($prev)if(back)location.href=@json(route('triage.show', ['detection' => $prev] + $keep));@endif
     @if($next)if(fwd)location.href=@json(route('triage.show', ['detection' => $next] + $keep));@endif
-  })@endif;})();
-  </script>
-  @endif
+  });
+  </script>@endif
+
 </div>
 <div>
   <div class="card pad" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">{{ t('الحالة', 'Status') }}</h3>

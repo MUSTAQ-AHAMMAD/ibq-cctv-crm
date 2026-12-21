@@ -4,7 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Company;
+use App\Models\Camera;
 use App\Models\Detection;
+use App\Models\Evidence;
+use App\Models\DetectionMedia;
+use Illuminate\Support\Facades\Storage;
 use App\Models\EscalationStep;
 use App\Models\PenaltyRule;
 use App\Models\SanctionLevel;
@@ -50,6 +54,14 @@ class DatabaseSeeder extends Seeder
             'timezone' => $tz[$regions[$p[1]]->country],
             'weekend' => $regions[$p[1]]->country === 'AE' ? '6,7' : '5,6', // UAE Sat-Sun, others Fri-Sat
         ]));
+
+        // Demo cameras: two point at a public HLS test stream, the rest show as offline until an admin sets a URL.
+        foreach ($branches->take(4) as $i => $b) {
+            foreach (['Entrance', 'Cash desk'] as $j => $name) {
+                Camera::create(['branch_id' => $b->id, 'company_id' => $b->company_id, 'region_id' => $b->region_id, 'name' => $name, 'kind' => 'hls',
+                    'stream_url' => $i < 1 ? 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' : null]);
+            }
+        }
 
         $types = collect([
             ['الإغلاق المبكر', 'Early closing', 'high', [1, 3, 2], 10], ['استخدام الجوال', 'Mobile phone use', 'medium', [1, 5, 3], 5],
@@ -114,6 +126,9 @@ class DatabaseSeeder extends Seeder
             }
             $from = null; $to = 'obs';
             StatusLog::create(['violation_id' => $v->id, 'user_id' => $monitor->id, 'action' => 'observe', 'to_status' => 'obs', 'created_at' => $created]);
+            if (! app()->runningUnitTests()) {
+                $this->evidenceFrame($v);
+            }
             foreach ($paths[$status] as $step) {
                 $from = $to; $to = ['issue' => 'wait', 'reject' => 'rej', 'respond' => 'resp', 'approve' => 'closed'][$step];
                 $actor = ['issue' => $reviewer, 'reject' => $reviewer, 'respond' => $sup, 'approve' => $manager][$step];
@@ -128,13 +143,51 @@ class DatabaseSeeder extends Seeder
             $b = $branches->random(); $type = $types->random();
             $status = $n <= 20 ? 'triage' : ($n <= 24 ? 'dismissed' : 'escalated');
             $viol = $status === 'escalated' ? Violation::withoutGlobalScopes()->where('branch_id', $b->id)->first() ?? Violation::withoutGlobalScopes()->first() : null;
-            Detection::withoutGlobalScopes()->create([
+            $det = Detection::withoutGlobalScopes()->create([
                 'external_id' => (string) (101000000 + $n * 37), 'branch_id' => $viol->branch_id ?? $b->id, 'company_id' => $viol->company_id ?? $b->company_id,
                 'region_id' => $viol->region_id ?? $b->region_id, 'violation_type_id' => $viol->violation_type_id ?? $type->id,
-                'title' => ($viol?->type ?? $type)->name_en, 'camera' => 'Camera '.mt_rand(1, 12), 'detected_at' => now()->subHours(mt_rand(2, 200)),
+                'title' => ($viol?->type ?? $type)->name_en, 'camera' => ['Entrance', 'Cash desk', 'Stockroom', 'Shop floor'][mt_rand(0, 3)], 'detected_at' => now()->subHours(mt_rand(2, 200)),
                 'status' => $status, 'violation_id' => $viol?->id, 'handled_by' => $status === 'triage' ? null : $monitor->id,
                 'handled_at' => $status === 'triage' ? null : now()->subHour(), 'dismiss_reason' => $status === 'dismissed' ? 'False alarm (demo)' : null,
             ]);
+            if (! app()->runningUnitTests()) { // tests would otherwise write files on every run
+                foreach (range(1, mt_rand(1, 3)) as $f) {
+                    $this->frame($det, $f);
+                }
+            }
         }
+    }
+
+    /** A stylised CCTV still (SVG), so the demo boards have pictures. Real deployments upload jpg/png/mp4 through the intake API. */
+    private function frame(Detection $d, int $n): void
+    {
+        $svg = $this->svg($d->id * 47 + $n * 31, $d->camera, $d->detected_at->format('Y-m-d H:i:s'));
+        $path = "detections/{$d->id}/frame{$n}.svg";
+        Storage::disk('local')->put($path, $svg);
+        DetectionMedia::create(['detection_id' => $d->id, 'camera' => $d->camera, 'path' => $path, 'original_name' => "frame{$n}.svg", 'mime' => 'image/svg+xml', 'size' => strlen($svg), 'sha256' => hash('sha256', $svg)]);
+    }
+
+    private function evidenceFrame(Violation $v): void
+    {
+        $svg = $this->svg($v->id * 53, 'Camera', $v->observed_at->format('Y-m-d H:i:s'));
+        $path = "evidence/{$v->id}/frame.svg";
+        Storage::disk('local')->put($path, $svg);
+        Evidence::create(['violation_id' => $v->id, 'kind' => 'observation', 'path' => $path, 'original_name' => 'frame.svg', 'mime' => 'image/svg+xml', 'size' => strlen($svg), 'sha256' => hash('sha256', $svg), 'uploaded_by' => $v->created_by]);
+    }
+
+    private function svg(int $seed, string $label, string $time): string
+    {
+        $h = $seed % 360;
+        $shelves = '';
+        foreach (range(0, 3) as $i) {
+            $shelves .= sprintf('<rect x="%d" y="%d" width="120" height="%d" rx="4" fill="hsl(%d,18%%,%d%%)"/>', 30 + $i * 150, 70 + ($i % 2) * 20, 190 - ($i % 2) * 20, $h, 16 + $i * 3);
+        }
+        $people = '';
+        foreach (range(1, mt_rand(1, 2)) as $i) {
+            $x = mt_rand(120, 520);
+            $people .= sprintf('<g fill="#0b1220" opacity=".88"><circle cx="%d" cy="205" r="16"/><rect x="%d" y="222" width="36" height="86" rx="14"/></g>', $x, $x - 18);
+        }
+        return sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(%d,25%%,30%%)"/><stop offset="1" stop-color="hsl(%d,30%%,10%%)"/></linearGradient><radialGradient id="v"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs><rect width="640" height="360" fill="url(#g)"/>%s%s<rect width="640" height="360" fill="url(#v)"/><g font-family="monospace" font-size="15" fill="#e8eef0"><text x="14" y="26">%s</text><text x="14" y="346">%s</text></g><circle cx="618" cy="20" r="5" fill="#ef4444"/></svg>',
+            $h, $h, $shelves, $people, htmlspecialchars($label), $time);
     }
 }

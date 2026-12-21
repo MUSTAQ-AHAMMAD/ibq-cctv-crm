@@ -10,7 +10,7 @@
 @if($errors->any())<div class="note" style="margin-bottom:18px">{{ icon('warn', 16) }}<span>{{ $errors->first() }}</span></div>@endif
 @foreach($warnings as $w)<div class="note" style="margin-bottom:10px">{{ icon('warn', 16) }}<span>{{ $w }}</span></div>@endforeach
 
-<div class="card pad" style="margin-bottom:18px"><h3 style="margin:0 0 14px">{{ t('مسار العمل', 'Flow') }}</h3>
+<div class="card pad soft"><h3 style="margin:0 0 14px">{{ t('مسار العمل', 'Flow') }}</h3>
   @foreach($transitions as $t)<div class="row" style="margin-bottom:8px;gap:8px">
     @foreach($t->from_statuses as $f)<span class="pill" style="--c:{{ $byKey[$f]->color ?? '#64748b' }}"><i></i>{{ $byKey[$f]->label ?? $f }}</span>@endforeach
     <span class="mu flip">→</span><b>{{ $t->label }}</b><span class="mu flip">→</span>
@@ -18,8 +18,9 @@
     <small class="mu">({{ collect($t->roles)->map(fn ($r) => $roleLbl[$r])->implode('، ') }})</small></div>@endforeach
 </div>
 
+<details class="card fold"><summary><span class="vb"><b>{{ t('الحالات', 'Statuses') }}</b></span></summary>
 <form method="post" action="{{ route('admin.workflow.statuses') }}" class="card" style="margin-bottom:18px">@csrf @method('PUT')
-  <div class="ch"><h3>{{ t('الحالات', 'Statuses') }}</h3><small>{{ t('الابتدائية: حيث يبدأ الرصد الجديد', 'Initial: where new observations start') }}</small></div>
+  <p class="hint">{{ t('الابتدائية: حيث يبدأ الرصد الجديد', 'Initial: where new observations start') }}</p>
   <table><thead><tr><th>{{ t('المفتاح', 'Key') }}</th><th>AR</th><th>EN</th><th>{{ t('اللون', 'Color') }}</th><th>{{ t('النوع', 'Kind') }}</th><th>SLA</th><th>{{ t('شريط التقدّم', 'Progress') }}</th><th>{{ t('الترتيب', 'Order') }}</th><th>{{ t('ابتدائية', 'Initial') }}</th><th>{{ t('مخالفات', 'Used') }}</th><th></th></tr></thead><tbody>
   @foreach($statuses as $s)<tr>
     <td class="mono">{{ $s->key }}</td>
@@ -40,9 +41,11 @@
 <form method="post" action="{{ route('admin.workflow.statuses.store') }}" class="card pad" style="margin-bottom:18px">@csrf<h3 style="margin:0 0 12px">{{ t('إضافة حالة', 'Add status') }}</h3>
   <div class="row" style="flex-wrap:nowrap"><input name="key" placeholder="key (a-z_)" required style="direction:ltr"><input name="label_ar" placeholder="AR" required><input name="label_en" placeholder="EN" required style="direction:ltr"><input type="color" name="color" value="#64748b" style="width:56px;padding:2px">
   <select name="kind"><option value="open">{{ t('مفتوحة', 'Open') }}</option><option value="final">{{ t('نهائية', 'Final') }}</option></select><button class="btn s">{{ icon('plus', 16) }}</button></div></form>
+</details>
 
+<details class="card fold"><summary><span class="vb"><b>{{ t('الإجراءات', 'Actions') }}</b></span></summary>
 <form method="post" action="{{ route('admin.workflow.transitions') }}" class="card" style="margin-bottom:18px">@csrf @method('PUT')
-  <div class="ch"><h3>{{ t('الإجراءات', 'Actions') }}</h3><small>{{ t('الأثر: «إصدار» يسجّل المراجع ويمنح النقاط، «إغلاق» يسجّل وقت الإغلاق', 'Effect: "issue" records the reviewer and awards points; "close" stamps the closing time') }}</small></div>
+  <p class="hint">{{ t('الأثر: «إصدار» يسجّل المراجع ويمنح النقاط، «إغلاق» يسجّل وقت الإغلاق', 'Effect: "issue" records the reviewer and awards points; "close" stamps the closing time') }}</p>
   @foreach($transitions as $x)
   <div style="padding:16px 20px;border-top:1px solid var(--bd)">
     <div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><b class="mono" style="min-width:90px">{{ $x->action }}</b>
@@ -71,7 +74,11 @@
     <div><small class="mu">{{ t('الأثر', 'Effect') }}</small><select name="effect"><option value="">—</option>@foreach(\App\Models\WorkflowTransition::EFFECTS as $e)<option value="{{ $e }}">{{ $e }}</option>@endforeach</select>
       <label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" name="requires_note" value="1" style="width:14px;height:14px">{{ t('يتطلب ملاحظة', 'Requires note') }}</label></div></div>
   <button class="btn s">{{ icon('plus', 16) }} {{ t('إضافة', 'Add') }}</button></form>
+</details>
 
-<div class="card"><div class="ch"><h3>{{ t('سجل التعديلات', 'Change history') }}</h3><small>{{ t('لقطة كاملة لكل تعديل', 'Full snapshot per change') }}</small></div>
+<details class="card fold"><summary><span class="vb"><b>{{ t('سجل التعديلات', 'Change history') }}</b></span></summary>
+<div class="card"><p class="hint">{{ t('لقطة كاملة لكل تعديل', 'Full snapshot per change') }}</p>
 @forelse($revisions as $r)<div class="row" style="padding:10px 20px;border-top:1px solid var(--bd);justify-content:space-between"><span><b>{{ $r->summary }}</b> · {{ $r->user?->name ?? '—' }}</span><span class="mu">{{ $r->created_at->format('Y-m-d H:i') }}</span></div>@empty<div class="empty">—</div>@endforelse</div>
+</details>
+
 @endsection
